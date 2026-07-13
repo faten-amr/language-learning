@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LinguaFlow – Learn Languages</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f0c29;color:#fff;min-height:100vh}
+body{background:linear-gradient(135deg,#0f0c29 0%,#302b63 50%,#24243e 100%);background-attachment:fixed}
+input{font-family:inherit}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:rgba(167,139,250,.4);border-radius:3px}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.06);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px}
+.logo{font-size:22px;font-weight:800;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:4px}
+.nav-btn{background:transparent;border:1px solid transparent;color:rgba(255,255,255,.65);padding:8px 14px;border-radius:8px;font-size:14px;font-weight:500;transition:all .2s}
+.nav-btn.active,.nav-btn:hover{background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.4);color:#a78bfa}
+.xp-badge{color:#a78bfa;font-weight:700;font-size:14px}
+
+/* LAYOUT */
+.page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+.hidden{display:none!important}
+
+/* CARDS */
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1.5rem;backdrop-filter:blur(10px)}
+.card-hover{background:rgba(255,255,255,.07);border:1px solid rgba(167,139,250,.3);border-radius:16px;padding:1.5rem;cursor:pointer;transition:all .2s}
+.card-hover:hover{background:rgba(255,255,255,.12);border-color:rgba(167,139,250,.6);transform:translateY(-2px)}
+
+/* BUTTONS */
+.btn{background:linear-gradient(135deg,#7c3aed,#2563eb);border:none;color:#fff;padding:12px 24px;border-radius:10px;font-size:15px;font-weight:600;width:100%;transition:opacity .2s}
+.btn:hover{opacity:.9}
+.btn-sm{background:linear-gradient(135deg,#7c3aed,#2563eb);border:none;color:#fff;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;transition:opacity .2s}
+.btn-sm:hover{opacity:.85}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);padding:9px 18px;border-radius:10px;font-size:14px;font-weight:500;transition:all .2s}
+.btn-ghost:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.btn-danger{background:transparent;border:1px solid rgba(248,113,113,.4);color:#f87171;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:500}
+
+/* INPUTS */
+.inp{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:12px 16px;color:#fff;font-size:15px;outline:none;transition:border-color .2s}
+.inp:focus{border-color:rgba(167,139,250,.7)}
+.inp::placeholder{color:rgba(255,255,255,.35)}
+label{display:block;color:rgba(255,255,255,.55);font-size:13px;margin-bottom:6px}
+
+/* MISC */
+.muted{color:rgba(255,255,255,.55);font-size:14px}
+.tag{background:rgba(167,139,250,.2);border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:4px 12px;font-size:12px;color:#a78bfa;display:inline-block}
+.error-box{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);border-radius:8px;padding:10px 14px;font-size:14px;color:#f87171;margin-bottom:16px}
+.success-box{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.4);border-radius:8px;padding:10px 14px;font-size:14px;color:#34d399;margin-bottom:16px}
+.xp-tag{background:rgba(96,165,250,.2);border:1px solid rgba(96,165,250,.4);color:#60a5fa;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.pbar-wrap{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.pbar{height:100%;border-radius:4px;transition:width .5s ease;background:linear-gradient(90deg,#7c3aed,#60a5fa)}
+
+/* GRIDS */
+.grid-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:2rem}
+.grid-lang{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}
+.grid-modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:1rem}
+.grid-courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-top:1.5rem}
+.grid-exams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:1rem}
+.grid-ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:1.5rem}
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:1.5rem}
+.grid-half{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:1.5rem}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}.nav-links{gap:2px}.nav-btn{padding:6px 8px;font-size:12px}}
+
+/* STAT CARD */
+.stat-card{padding:1.25rem;text-align:left}
+.stat-icon{font-size:26px;margin-bottom:6px}
+.stat-value{font-size:26px;font-weight:800;margin-bottom:2px}
+.stat-label{color:rgba(255,255,255,.55);font-size:13px}
+
+/* FLASHCARD */
+.flashcard{width:100%;max-width:480px;min-height:220px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .35s;padding:2rem;text-align:center;margin:2rem auto 0}
+.flashcard.front{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15)}
+.flashcard.back{background:linear-gradient(135deg,#4c1d95,#1e40af);border:2px solid rgba(167,139,250,.5)}
+
+/* QUIZ OPTIONS */
+.opt{border-radius:12px;padding:13px 18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px;margin-bottom:10px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
+.opt:hover:not(.disabled){background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.5)}
+.opt.selected{background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.6)}
+.opt.correct{background:rgba(52,211,153,.2);border-color:#34d399}
+.opt.wrong{background:rgba(239,68,68,.2);border-color:#f87171}
+.opt.disabled{cursor:default}
+.opt-letter{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+
+/* LESSON ITEM */
+.lesson-item{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;margin-bottom:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);transition:all .2s;cursor:pointer}
+.lesson-item:hover{background:rgba(255,255,255,.1);border-color:rgba(167,139,250,.4)}
+.lesson-num{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+
+/* LANDING */
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5rem 2rem 3rem}
+.hero h1{font-size:52px;font-weight:900;line-height:1.15;margin-bottom:1rem;background:linear-gradient(135deg,#a78bfa,#60a5fa,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+@media(max-width:600px){.hero h1{font-size:34px}}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;max-width:700px;margin-top:3rem;width:100%}
+
+/* MODULE BADGE */
+.lvl-badge{border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600;text-transform:capitalize}
+
+/* CERT BOX */
+.cert-box{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.4);border-radius:14px;padding:1.5rem;text-align:center;margin:2rem 0}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!--  SCREENS (shown/hidden via JS)                               -->
+<!-- ============================================================ -->
+
+<!-- LANDING -->
+<div id="screen-landing">
+  <nav class="nav">
+    <div class="logo">🌐 LinguaFlow</div>
+    <div style="display:flex;gap:12px">
+      <button class="btn-ghost" onclick="showAuth('login')">Sign in</button>
+      <button class="btn-sm"    onclick="showAuth('signup')">Start free</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div style="font-size:72px;margin-bottom:1rem">🌐</div>
+    <h1>Speak the world's<br>languages fluently</h1>
+    <p class="muted" style="font-size:19px;max-width:520px;line-height:1.7;margin-bottom:2.5rem">
+      Master Spanish, French, Japanese &amp; more through interactive lessons, smart flashcards, and real exams.
+    </p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center">
+      <button onclick="showAuth('signup')" class="btn-sm" style="padding:14px 36px;font-size:16px;border-radius:12px">Start learning for free →</button>
+      <button onclick="showAuth('login')"  class="btn-ghost">I already have an account</button>
+    </div>
+    <div style="display:flex;gap:48px;margin-top:3.5rem;flex-wrap:wrap;justify-content:center">
+      <div style="text-align:center"><div style="font-size:30px;font-weight:800;color:#a78bfa">6</div><div class="muted">Languages</div></div>
+      <div style="text-align:center"><div style="font-size:30px;font-weight:800;color:#a78bfa">100+</div><div class="muted">Lessons</div></div>
+      <div style="text-align:center"><div style="font-size:30px;font-weight:800;color:#a78bfa">50+</div><div class="muted">Exam Questions</div></div>
+      <div style="text-align:center"><div style="font-size:30px;font-weight:800;color:#a78bfa">Free</div><div class="muted">Forever</div></div>
+    </div>
+    <div class="feature-grid">
+      <div class="card"><div style="font-size:30px;margin-bottom:8px">🃏</div><div style="font-weight:600;margin-bottom:4px">Flashcards</div><div class="muted">Flip-card vocabulary</div></div>
+      <div class="card"><div style="font-size:30px;margin-bottom:8px">📝</div><div style="font-weight:600;margin-bottom:4px">Quizzes</div><div class="muted">Reinforce every lesson</div></div>
+      <div class="card"><div style="font-size:30px;margin-bottom:8px">🏆</div><div style="font-weight:600;margin-bottom:4px">Exams</div><div class="muted">Prove your proficiency</div></div>
+      <div class="card"><div style="font-size:30px;margin-bottom:8px">🎖️</div><div style="font-weight:600;margin-bottom:4px">Achievements</div><div class="muted">Earn badges</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="screen-auth" class="hidden">
+  <nav class="nav">
+    <div class="logo">🌐 LinguaFlow</div>
+    <button class="btn-ghost" onclick="show('screen-landing');hide('screen-auth')">← Back</button>
+  </nav>
+  <div style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 64px);padding:2rem">
+    <div style="width:100%;max-width:420px">
+      <div style="text-align:center;margin-bottom:2rem">
+        <div class="logo" style="font-size:28px">🌐 LinguaFlow</div>
+        <h2 id="auth-title" style="font-size:24px;font-weight:700;margin-top:1rem 0 0.25rem"></h2>
+        <p id="auth-sub" class="muted"></p>
+      </div>
+      <div class="card">
+        <div id="name-field" class="hidden"><label>Full name</label><input class="inp" id="inp-name" placeholder="Alex Johnson" style="margin-bottom:16px"/></div>
+        <label>Email address</label>
+        <input class="inp" id="inp-email" type="email" placeholder="you@example.com" style="margin-bottom:16px"/>
+        <label>Password</label>
+        <input class="inp" id="inp-pass" type="password" placeholder="Min. 6 characters" style="margin-bottom:20px" onkeydown="if(event.key==='Enter')doAuth()"/>
+        <div id="auth-err" class="error-box hidden"></div>
+        <button class="btn" id="auth-btn" onclick="doAuth()">Sign in</button>
+        <p style="text-align:center;margin-top:14px;font-size:13px;color:rgba(255,255,255,.55)">
+          <span id="auth-toggle-text"></span>
+          <a href="#" id="auth-toggle-link" onclick="toggleAuth();return false" style="color:#a78bfa;text-decoration:underline"></a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="screen-app" class="hidden">
+  <nav class="nav">
+    <div class="logo">🌐 LinguaFlow</div>
+    <div class="nav-links">
+      <button class="nav-btn active" id="nb-dashboard"    onclick="goPage('dashboard')">🏠 Home</button>
+      <button class="nav-btn"        id="nb-courses"      onclick="goPage('courses')">📚 Courses</button>
+      <button class="nav-btn"        id="nb-achievements" onclick="goPage('achievements')">🎖️ Awards</button>
+      <button class="nav-btn"        id="nb-profile"      onclick="goPage('profile')">👤 Profile</button>
+    </div>
+    <div class="xp-badge" id="nav-xp">⚡ 0 XP</div>
+  </nav>
+  <div class="page">
+    <div id="pg-dashboard"    class="hidden"></div>
+    <div id="pg-courses"      class="hidden"></div>
+    <div id="pg-language"     class="hidden"></div>
+    <div id="pg-module"       class="hidden"></div>
+    <div id="pg-achievements" class="hidden"></div>
+    <div id="pg-profile"      class="hidden"></div>
+    <div id="pg-lesson"       class="hidden"></div>
+    <div id="pg-exam"         class="hidden"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  DATA + LOGIC                                                 -->
+<!-- ============================================================ -->
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+var LANGUAGES=[
+  {id:"spanish",  name:"Spanish",  flag:"🇪🇸", learners:"580M speakers"},
+  {id:"french",   name:"French",   flag:"🇫🇷", learners:"280M speakers"},
+  {id:"german",   name:"German",   flag:"🇩🇪", learners:"130M speakers"},
+  {id:"japanese", name:"Japanese", flag:"🇯🇵", learners:"125M speakers"},
+  {id:"arabic",   name:"Arabic",   flag:"🇸🇦", learners:"420M speakers"},
+  {id:"mandarin", name:"Mandarin", flag:"🇨🇳", learners:"1.1B speakers"},
+];
+
+var COURSES={
+  spanish:{
+    beginner:[
+      {id:"sp-b1",title:"Greetings & Basics",xp:50,lessons:[
+        {id:"l1",title:"Hello & Goodbye",type:"flashcard",content:[
+          {front:"Hello",back:"Hola",example:"¡Hola! ¿Cómo estás?"},
+          {front:"Goodbye",back:"Adiós",example:"¡Adiós! Hasta luego."},
+          {front:"Please",back:"Por favor",example:"Un café, por favor."},
+          {front:"Thank you",back:"Gracias",example:"Muchas gracias."},
+          {front:"You're welcome",back:"De nada",example:"De nada, amigo."},
+        ]},
+        {id:"l2",title:"Basic Quiz",type:"quiz",questions:[
+          {q:"How do you say 'Hello' in Spanish?",opts:["Bonjour","Hola","Ciao","Hallo"],answer:1},
+          {q:"What does 'Gracias' mean?",opts:["Please","Sorry","Thank you","Hello"],answer:2},
+          {q:"How do you say 'Goodbye'?",opts:["Adiós","Hola","Sí","No"],answer:0},
+          {q:"'Por favor' means?",opts:["Thank you","Goodbye","You're welcome","Please"],answer:3},
+        ]},
+      ]},
+      {id:"sp-b2",title:"Numbers 1–20",xp:60,lessons:[
+        {id:"l3",title:"Numbers Flashcards",type:"flashcard",content:[
+          {front:"One",back:"Uno",example:"Tengo uno."},
+          {front:"Two",back:"Dos",example:"Dos personas."},
+          {front:"Three",back:"Tres",example:"Tres amigos."},
+          {front:"Five",back:"Cinco",example:"Cinco minutos."},
+          {front:"Ten",back:"Diez",example:"Diez minutos."},
+          {front:"Twenty",back:"Veinte",example:"Tengo veinte años."},
+        ]},
+        {id:"l4",title:"Numbers Quiz",type:"quiz",questions:[
+          {q:"What is 'cinco'?",opts:["3","4","5","6"],answer:2},
+          {q:"How do you say '10'?",opts:["Ocho","Diez","Doce","Cero"],answer:1},
+          {q:"'Veinte' means?",opts:["12","15","18","20"],answer:3},
+          {q:"How do you say 'Two'?",opts:["Uno","Dos","Tres","Cuatro"],answer:1},
+        ]},
+      ]},
+      {id:"sp-b3",title:"Colors",xp:55,lessons:[
+        {id:"l5",title:"Colors Flashcards",type:"flashcard",content:[
+          {front:"Red",back:"Rojo",example:"El coche es rojo."},
+          {front:"Blue",back:"Azul",example:"El cielo es azul."},
+          {front:"Green",back:"Verde",example:"La planta es verde."},
+          {front:"Yellow",back:"Amarillo",example:"El sol es amarillo."},
+          {front:"White",back:"Blanco",example:"La nieve es blanca."},
+          {front:"Black",back:"Negro",example:"El gato es negro."},
+        ]},
+        {id:"l6",title:"Colors Quiz",type:"quiz",questions:[
+          {q:"'Rojo' is which color?",opts:["Blue","Green","Red","Yellow"],answer:2},
+          {q:"How do you say 'Blue'?",opts:["Verde","Azul","Rojo","Blanco"],answer:1},
+          {q:"'Amarillo' means?",opts:["Red","White","Black","Yellow"],answer:3},
+        ]},
+      ]},
+    ],
+    intermediate:[
+      {id:"sp-i1",title:"Present Tense Verbs",xp:80,lessons:[
+        {id:"l7",title:"Common Verbs",type:"flashcard",content:[
+          {front:"To eat",back:"Comer",example:"Yo como arroz."},
+          {front:"To drink",back:"Beber",example:"Ella bebe agua."},
+          {front:"To speak",back:"Hablar",example:"Nosotros hablamos español."},
+          {front:"To live",back:"Vivir",example:"Ellos viven en Madrid."},
+          {front:"To work",back:"Trabajar",example:"Yo trabajo mucho."},
+        ]},
+        {id:"l8",title:"Verb Quiz",type:"quiz",questions:[
+          {q:"Complete: 'Yo ___ español.' (to speak)",opts:["como","hablo","bebo","vivo"],answer:1},
+          {q:"'Comer' means?",opts:["To drink","To live","To eat","To sleep"],answer:2},
+          {q:"She drinks = Ella ___",opts:["come","vive","habla","bebe"],answer:3},
+          {q:"We live = Nosotros ___",opts:["comemos","bebemos","hablamos","vivimos"],answer:3},
+        ]},
+      ]},
+      {id:"sp-i2",title:"Family Vocabulary",xp:70,lessons:[
+        {id:"l9",title:"Family Flashcards",type:"flashcard",content:[
+          {front:"Mother",back:"Madre",example:"Mi madre es amable."},
+          {front:"Father",back:"Padre",example:"Mi padre trabaja mucho."},
+          {front:"Brother",back:"Hermano",example:"Tengo un hermano."},
+          {front:"Sister",back:"Hermana",example:"Mi hermana es estudiante."},
+          {front:"Son",back:"Hijo",example:"Mi hijo tiene cinco años."},
+          {front:"Daughter",back:"Hija",example:"Mi hija es inteligente."},
+        ]},
+        {id:"l10",title:"Family Quiz",type:"quiz",questions:[
+          {q:"'Madre' means?",opts:["Sister","Father","Mother","Brother"],answer:2},
+          {q:"How do you say 'Brother'?",opts:["Madre","Padre","Hermano","Hermana"],answer:2},
+          {q:"'Hija' means?",opts:["Son","Mother","Father","Daughter"],answer:3},
+        ]},
+      ]},
+    ],
+    advanced:[
+      {id:"sp-a1",title:"Subjunctive Mood",xp:120,lessons:[
+        {id:"l11",title:"Subjunctive Flashcards",type:"flashcard",content:[
+          {front:"I want you to come",back:"Quiero que vengas",example:"Quiero que vengas a la fiesta."},
+          {front:"It's important that",back:"Es importante que",example:"Es importante que estudies."},
+          {front:"I hope that",back:"Espero que",example:"Espero que tengas suerte."},
+          {front:"I doubt that",back:"Dudo que",example:"Dudo que él sepa la respuesta."},
+        ]},
+        {id:"l12",title:"Subjunctive Quiz",type:"quiz",questions:[
+          {q:"'Quiero que vengas' means?",opts:["I want to come","I want you to come","You want me to come","We want to come"],answer:1},
+          {q:"Which triggers subjunctive?",opts:["Yo sé que","Yo veo que","Es importante que","Yo creo que"],answer:2},
+          {q:"'Espero que' means?",opts:["I know that","I see that","I doubt that","I hope that"],answer:3},
+        ]},
+      ]},
+    ],
+  },
+  french:{
+    beginner:[
+      {id:"fr-b1",title:"Bonjour! Basics",xp:50,lessons:[
+        {id:"fl1",title:"French Greetings",type:"flashcard",content:[
+          {front:"Hello",back:"Bonjour",example:"Bonjour, comment ça va?"},
+          {front:"Good evening",back:"Bonsoir",example:"Bonsoir madame."},
+          {front:"Thank you",back:"Merci",example:"Merci beaucoup!"},
+          {front:"Please",back:"S'il vous plaît",example:"Un café, s'il vous plaît."},
+          {front:"Sorry",back:"Pardon",example:"Pardon, excusez-moi."},
+          {front:"Goodbye",back:"Au revoir",example:"Au revoir, à demain!"},
+        ]},
+        {id:"fl2",title:"Basics Quiz",type:"quiz",questions:[
+          {q:"How do you say 'Hello' in French?",opts:["Ciao","Hola","Bonjour","Hallo"],answer:2},
+          {q:"'Merci' means?",opts:["Please","Thank you","Sorry","Hello"],answer:1},
+          {q:"Good evening in French?",opts:["Bonjour","Bonsoir","Bonne nuit","Salut"],answer:1},
+          {q:"How do you say 'Goodbye'?",opts:["Merci","Pardon","S'il vous plaît","Au revoir"],answer:3},
+        ]},
+      ]},
+      {id:"fr-b2",title:"Numbers",xp:55,lessons:[
+        {id:"fl3",title:"French Numbers",type:"flashcard",content:[
+          {front:"One",back:"Un",example:"Un café s'il vous plaît."},
+          {front:"Two",back:"Deux",example:"Deux enfants."},
+          {front:"Three",back:"Trois",example:"Trois amis."},
+          {front:"Five",back:"Cinq",example:"Cinq minutes."},
+          {front:"Ten",back:"Dix",example:"Dix euros."},
+        ]},
+      ]},
+    ],
+    intermediate:[
+      {id:"fr-i1",title:"Common Verbs",xp:75,lessons:[
+        {id:"fl4",title:"Verb Flashcards",type:"flashcard",content:[
+          {front:"To be",back:"Être",example:"Je suis étudiant."},
+          {front:"To have",back:"Avoir",example:"J'ai une voiture."},
+          {front:"To go",back:"Aller",example:"Je vais à Paris."},
+          {front:"To eat",back:"Manger",example:"Nous mangeons ensemble."},
+          {front:"To speak",back:"Parler",example:"Je parle français."},
+        ]},
+        {id:"fl5",title:"Verb Quiz",type:"quiz",questions:[
+          {q:"'Être' means?",opts:["To have","To be","To go","To eat"],answer:1},
+          {q:"'J'ai' uses which verb?",opts:["Être","Aller","Avoir","Manger"],answer:2},
+          {q:"'Je vais' means?",opts:["I eat","I have","I am","I go"],answer:3},
+        ]},
+      ]},
+    ],
+    advanced:[],
+  },
+  german:{
+    beginner:[
+      {id:"de-b1",title:"Guten Tag! Basics",xp:50,lessons:[
+        {id:"gl1",title:"German Greetings",type:"flashcard",content:[
+          {front:"Hello",back:"Hallo",example:"Hallo! Wie geht's?"},
+          {front:"Good day",back:"Guten Tag",example:"Guten Tag, Herr Müller."},
+          {front:"Good morning",back:"Guten Morgen",example:"Guten Morgen! Wie geht es Ihnen?"},
+          {front:"Thank you",back:"Danke",example:"Danke schön!"},
+          {front:"Please",back:"Bitte",example:"Ein Bier, bitte."},
+          {front:"Goodbye",back:"Auf Wiedersehen",example:"Auf Wiedersehen!"},
+        ]},
+        {id:"gl2",title:"Greetings Quiz",type:"quiz",questions:[
+          {q:"How do you say 'Thank you' in German?",opts:["Bitte","Danke","Hallo","Tschüss"],answer:1},
+          {q:"'Bitte' can mean?",opts:["Hello","Goodbye","Please / You're welcome","Thank you"],answer:2},
+          {q:"Formal goodbye in German?",opts:["Hallo","Auf Wiedersehen","Danke","Guten Tag"],answer:1},
+          {q:"Good morning in German?",opts:["Guten Tag","Guten Abend","Guten Morgen","Gute Nacht"],answer:2},
+        ]},
+      ]},
+    ],
+    intermediate:[],
+    advanced:[],
+  },
+  japanese:{
+    beginner:[
+      {id:"jp-b1",title:"Konnichiwa! Basics",xp:50,lessons:[
+        {id:"jl1",title:"Japanese Greetings",type:"flashcard",content:[
+          {front:"Hello",back:"こんにちは (Konnichiwa)",example:"こんにちは！お元気ですか？"},
+          {front:"Good morning",back:"おはよう (Ohayou)",example:"おはようございます！"},
+          {front:"Good evening",back:"こんばんは (Konbanwa)",example:"こんばんは！"},
+          {front:"Thank you",back:"ありがとう (Arigatou)",example:"ありがとうございます！"},
+          {front:"Please",back:"お願いします (Onegaishimasu)",example:"コーヒーをお願いします。"},
+          {front:"Goodbye",back:"さようなら (Sayounara)",example:"さようなら、またね！"},
+        ]},
+        {id:"jl2",title:"Basics Quiz",type:"quiz",questions:[
+          {q:"'Arigatou' means?",opts:["Hello","Goodbye","Thank you","Please"],answer:2},
+          {q:"Good morning in Japanese?",opts:["Konnichiwa","Ohayou","Konbanwa","Sayounara"],answer:1},
+          {q:"'Sayounara' means?",opts:["Hello","Thank you","Please","Goodbye"],answer:3},
+        ]},
+      ]},
+    ],
+    intermediate:[],
+    advanced:[],
+  },
+  arabic:{
+    beginner:[
+      {id:"ar-b1",title:"مرحبا! Basics",xp:50,lessons:[
+        {id:"al1",title:"Arabic Greetings",type:"flashcard",content:[
+          {front:"Hello",back:"مرحبا (Marhaba)",example:"مرحبا! كيف حالك؟"},
+          {front:"Good morning",back:"صباح الخير (Sabah al-khayr)",example:"صباح الخير يا صديقي!"},
+          {front:"Good evening",back:"مساء الخير (Masa al-khayr)",example:"مساء الخير!"},
+          {front:"Thank you",back:"شكراً (Shukran)",example:"شكراً جزيلاً!"},
+          {front:"Please",back:"من فضلك (Min fadlak)",example:"قهوة من فضلك."},
+          {front:"Goodbye",back:"مع السلامة (Ma'a as-salama)",example:"مع السلامة يا صديقي!"},
+        ]},
+        {id:"al2",title:"Basics Quiz",type:"quiz",questions:[
+          {q:"'Shukran' means?",opts:["Hello","Please","Goodbye","Thank you"],answer:3},
+          {q:"Good morning in Arabic?",opts:["Marhaba","Sabah al-khayr","Masa al-khayr","Shukran"],answer:1},
+        ]},
+      ]},
+    ],
+    intermediate:[],
+    advanced:[],
+  },
+  mandarin:{
+    beginner:[
+      {id:"mn-b1",title:"你好! Basics",xp:50,lessons:[
+        {id:"ml1",title:"Mandarin Greetings",type:"flashcard",content:[
+          {front:"Hello",back:"你好 (Nǐ hǎo)",example:"你好！你叫什么名字？"},
+          {front:"Good morning",back:"早上好 (Zǎoshang hǎo)",example:"早上好！"},
+          {front:"Thank you",back:"谢谢 (Xièxiè)",example:"非常谢谢！"},
+          {front:"Please",back:"请 (Qǐng)",example:"请进！"},
+          {front:"Goodbye",back:"再见 (Zàijiàn)",example:"再见，明天见！"},
+          {front:"Sorry",back:"对不起 (Duìbuqǐ)",example:"对不起，我迟到了。"},
+        ]},
+        {id:"ml2",title:"Basics Quiz",type:"quiz",questions:[
+          {q:"'Xièxiè' means?",opts:["Hello","Please","Thank you","Goodbye"],answer:2},
+          {q:"How do you say 'Goodbye'?",opts:["Nǐ hǎo","Qǐng","Zàijiàn","Xièxiè"],answer:2},
+          {q:"Good morning in Mandarin?",opts:["Nǐ hǎo","Zǎoshang hǎo","Xièxiè","Zàijiàn"],answer:1},
+        ]},
+      ]},
+    ],
+    intermediate:[],
+    advanced:[],
+  },
+};
+
+var EXAMS={
+  spanish:[
+    {id:"ex-sp-b",title:"Spanish Beginner Exam",level:"beginner",passMark:70,xp:200,questions:[
+      {q:"What does 'Hola' mean?",opts:["Goodbye","Hello","Please","Thanks"],answer:1},
+      {q:"How do you say 'Thank you'?",opts:["Por favor","De nada","Gracias","Adiós"],answer:2},
+      {q:"'Rojo' is which color?",opts:["Blue","Green","Red","Yellow"],answer:2},
+      {q:"What number is 'cinco'?",opts:["3","5","7","9"],answer:1},
+      {q:"'Madre' means?",opts:["Sister","Father","Mother","Brother"],answer:2},
+      {q:"How do you say 'I eat'?",opts:["Yo bebo","Yo hablo","Yo vivo","Yo como"],answer:3},
+      {q:"What does 'Azul' mean?",opts:["Red","Blue","Green","Yellow"],answer:1},
+      {q:"'Dos' is?",opts:["1","2","3","4"],answer:1},
+      {q:"How do you say 'Brother'?",opts:["Madre","Padre","Hermano","Hermana"],answer:2},
+      {q:"'De nada' means?",opts:["Please","Thank you","You're welcome","Sorry"],answer:2},
+    ]},
+    {id:"ex-sp-i",title:"Spanish Intermediate Exam",level:"intermediate",passMark:70,xp:350,questions:[
+      {q:"Complete: 'Ella ___ agua' (to drink)",opts:["come","habla","bebe","vive"],answer:2},
+      {q:"'Hablar' means?",opts:["To eat","To speak","To live","To drink"],answer:1},
+      {q:"Which triggers subjunctive?",opts:["Yo sé que","Es importante que","Yo veo","Yo creo"],answer:1},
+      {q:"'Mi hermana es estudiante' means?",opts:["My brother is a student","My sister is a student","My mother is a student","My father is a student"],answer:1},
+      {q:"How do you say 'We speak'?",opts:["Yo hablo","Tú hablas","Ellos hablan","Nosotros hablamos"],answer:3},
+      {q:"'Trabajar' means?",opts:["To eat","To drink","To work","To live"],answer:2},
+    ]},
+  ],
+  french:[
+    {id:"ex-fr-b",title:"French Beginner Exam",level:"beginner",passMark:70,xp:200,questions:[
+      {q:"How do you say 'Hello'?",opts:["Ciao","Hola","Bonjour","Hallo"],answer:2},
+      {q:"'Merci' means?",opts:["Please","Thank you","Sorry","Hello"],answer:1},
+      {q:"Good evening in French?",opts:["Bonjour","Bonsoir","Bonne nuit","Salut"],answer:1},
+      {q:"How do you say 'Goodbye'?",opts:["Merci","Pardon","S'il vous plaît","Au revoir"],answer:3},
+      {q:"'Être' means?",opts:["To have","To be","To go","To eat"],answer:1},
+    ]},
+  ],
+  german:[
+    {id:"ex-de-b",title:"German Beginner Exam",level:"beginner",passMark:70,xp:200,questions:[
+      {q:"How do you say 'Thank you'?",opts:["Bitte","Danke","Hallo","Tschüss"],answer:1},
+      {q:"'Bitte' can mean?",opts:["Goodbye","Thank you","Please","Hello"],answer:2},
+      {q:"Formal goodbye in German?",opts:["Hallo","Auf Wiedersehen","Danke","Guten Tag"],answer:1},
+      {q:"Good morning in German?",opts:["Guten Tag","Guten Abend","Guten Morgen","Gute Nacht"],answer:2},
+    ]},
+  ],
+  japanese:[
+    {id:"ex-jp-b",title:"Japanese Beginner Exam",level:"beginner",passMark:70,xp:200,questions:[
+      {q:"'Arigatou' means?",opts:["Hello","Goodbye","Thank you","Please"],answer:2},
+      {q:"Good morning in Japanese?",opts:["Konnichiwa","Ohayou","Konbanwa","Sayounara"],answer:1},
+      {q:"'Sayounara' means?",opts:["Hello","Thank you","Please","Goodbye"],answer:3},
+    ]},
+  ],
+};
+
+var ACHIEVEMENTS=[
+  {id:"first-lesson",icon:"🎯",title:"First Step",   desc:"Complete your first lesson",  check:function(u){return u.lessonsCompleted>=1}},
+  {id:"five-lessons", icon:"🔥",title:"On Fire",      desc:"Complete 5 lessons",          check:function(u){return u.lessonsCompleted>=5}},
+  {id:"ten-lessons",  icon:"⚡",title:"Dedicated",    desc:"Complete 10 lessons",         check:function(u){return u.lessonsCompleted>=10}},
+  {id:"first-exam",   icon:"🏆",title:"Test Taker",   desc:"Pass your first exam",        check:function(u){return u.examsPassed>=1}},
+  {id:"two-langs",    icon:"🌍",title:"Multilingual", desc:"Study 2 languages",           check:function(u){return u.languagesStudied>=2}},
+  {id:"500xp",        icon:"💎",title:"XP Hunter",    desc:"Earn 500 XP",                 check:function(u){return u.totalXP>=500}},
+  {id:"1000xp",       icon:"👑",title:"Scholar",      desc:"Earn 1000 XP",                check:function(u){return u.totalXP>=1000}},
+  {id:"streak3",      icon:"📅",title:"3-Day Streak", desc:"Study 3 days in a row",       check:function(u){return u.streak>=3}},
+];
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+function getUsers(){return JSON.parse(localStorage.getItem("lf_users")||"{}")}
+function saveUsers(u){localStorage.setItem("lf_users",JSON.stringify(u))}
+function getUser(e){return getUsers()[e]||null}
+function saveUser(u){var us=getUsers();us[u.email]=u;saveUsers(us)}
+function getSession(){return localStorage.getItem("lf_session")}
+function saveSession(e){localStorage.setItem("lf_session",e)}
+function clearSession(){localStorage.removeItem("lf_session")}
+
+function createUser(name,email,password){
+  var users=getUsers();
+  if(users[email]) return {error:"Email already registered."};
+  var u={name:name,email:email,password:password,createdAt:new Date().toISOString(),
+    totalXP:0,streak:0,lastStudied:null,lessonsCompleted:0,examsPassed:0,
+    languagesStudied:0,progress:{},examsResults:{},achievements:[]};
+  users[email]=u; saveUsers(users); return {user:u};
+}
+
+// ── UI HELPERS ────────────────────────────────────────────────────────────────
+function show(id){document.getElementById(id).classList.remove("hidden")}
+function hide(id){document.getElementById(id).classList.add("hidden")}
+function el(id){return document.getElementById(id)}
+function html(id,h){el(id).innerHTML=h}
+function pbar(pct,color){color=color||"linear-gradient(90deg,#7c3aed,#60a5fa)";return'<div class="pbar-wrap"><div class="pbar" style="width:'+Math.min(pct,100)+'%;background:'+color+'"></div></div>'}
+function xptag(xp){return'<span class="xp-tag">+'+xp+' XP</span>'}
+function lvlColor(l){return l==="beginner"?"#34d399":l==="intermediate"?"#60a5fa":"#a78bfa"}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+var currentUser=null;
+var authMode="login";
+var currentLangId=null;
+var currentModuleId=null;
+var currentLevel=null;
+var activeLesson=null;
+var activeLangForLesson=null;
+var activeExam=null;
+
+// ── AUTH ─────────────────────────────────────────────────────────────────────
+function showAuth(mode){
+  authMode=mode;
+  hide("screen-landing");
+  show("screen-auth");
+  el("inp-name").value="";
+  el("inp-email").value="";
+  el("inp-pass").value="";
+  hide("auth-err");
+  if(mode==="signup"){
+    show("name-field");
+    el("auth-title").textContent="Create your account";
+    el("auth-sub").textContent="Start your language journey today";
+    el("auth-btn").textContent="Create account";
+    el("auth-toggle-text").textContent="Already have an account? ";
+    el("auth-toggle-link").textContent="Sign in";
+  } else {
+    hide("name-field");
+    el("auth-title").textContent="Welcome back";
+    el("auth-sub").textContent="Continue learning where you left off";
+    el("auth-btn").textContent="Sign in";
+    el("auth-toggle-text").textContent="New to LinguaFlow? ";
+    el("auth-toggle-link").textContent="Create account";
+  }
+}
+
+function toggleAuth(){showAuth(authMode==="login"?"signup":"login")}
+
+function doAuth(){
+  var name=el("inp-name").value.trim();
+  var email=el("inp-email").value.trim().toLowerCase();
+  var pass=el("inp-pass").value;
+  hide("auth-err");
+  if(!email||!pass||(authMode==="signup"&&!name)){showErr("Please fill in all fields.");return;}
+  if(pass.length<6){showErr("Password must be at least 6 characters.");return;}
+  el("auth-btn").textContent="Please wait...";
+  setTimeout(function(){
+    el("auth-btn").textContent=authMode==="signup"?"Create account":"Sign in";
+    if(authMode==="signup"){
+      var r=createUser(name,email,pass);
+      if(r.error){showErr(r.error);return;}
+      loginUser(r.user);
+    } else {
+      var u=getUser(email);
+      if(!u||u.password!==pass){showErr("Incorrect email or password.");return;}
+      loginUser(u);
+    }
+  },400);
+}
+
+function showErr(msg){el("auth-err").textContent=msg;show("auth-err")}
+
+function loginUser(u){
+  var today=new Date().toDateString();
+  if(u.lastStudied!==today){
+    var yest=new Date(Date.now()-86400000).toDateString();
+    u.streak=u.lastStudied===yest?(u.streak||0)+1:1;
+    u.lastStudied=today;
+    saveUser(u);
+  }
+  currentUser=u;
+  saveSession(u.email);
+  hide("screen-auth");
+  hide("screen-landing");
+  show("screen-app");
+  updateNavXP();
+  goPage("dashboard");
+}
+
+function logout(){
+  clearSession();
+  currentUser=null;
+  hide("screen-app");
+  show("screen-landing");
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+var pages=["dashboard","courses","language","module","achievements","profile","lesson","exam"];
+function goPage(p,a,b,c){
+  pages.forEach(function(x){hide("pg-"+x)});
+  show("pg-"+p);
+  ["dashboard","courses","achievements","profile"].forEach(function(x){
+    el("nb-"+x).classList.toggle("active",x===p);
+  });
+  if(p==="dashboard")    renderDashboard();
+  if(p==="courses")      renderCourses();
+  if(p==="language")     {currentLangId=a;renderLanguage(a);}
+  if(p==="module")       {currentLangId=a;currentModuleId=b;currentLevel=c;renderModule(a,b,c);}
+  if(p==="achievements") renderAchievements();
+  if(p==="profile")      renderProfile();
+}
+
+function updateNavXP(){if(currentUser) el("nav-xp").textContent="⚡ "+currentUser.totalXP+" XP"}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  var u=currentUser;
+  var newAch=ACHIEVEMENTS.filter(function(a){return !u.achievements.includes(a.id)&&a.check(u)});
+  var studied=Object.keys(u.progress||{});
+  var h='<div style="margin-bottom:2rem"><h1 style="font-size:28px;font-weight:800;margin-bottom:4px">Welcome back, '+u.name.split(" ")[0]+'! 👋</h1><p class="muted">Keep your streak going — you\'re doing great.</p></div>';
+
+  // stats
+  h+='<div class="grid-stats">';
+  h+=statCard("⚡",u.totalXP,"Total XP","#a78bfa");
+  h+=statCard("📚",u.lessonsCompleted,"Lessons done","#34d399");
+  h+=statCard("🏆",u.examsPassed,"Exams passed","#fbbf24");
+  h+=statCard("🔥",u.streak+"🔥","Day streak","#f87171");
+  h+='</div>';
+
+  // new achievements banner
+  if(newAch.length>0){
+    h+='<div class="card" style="margin-bottom:1.5rem;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)"><h3 style="color:#fbbf24;font-size:16px;margin-bottom:10px">🎉 New achievements unlocked!</h3><div style="display:flex;gap:12px;flex-wrap:wrap">';
+    newAch.forEach(function(a){h+='<div style="display:flex;align-items:center;gap:8px;background:rgba(251,191,36,.15);border-radius:8px;padding:8px 14px"><span style="font-size:20px">'+a.icon+'</span><div><div style="font-weight:600;font-size:13px">'+a.title+'</div><div class="muted" style="font-size:11px">'+a.desc+'</div></div></div>';});
+    h+='</div></div>';
+  }
+
+  h+='<div class="grid-2">';
+  // languages card
+  h+='<div class="card"><h3 style="font-size:17px;font-weight:600;margin-bottom:1rem">Your languages</h3>';
+  if(studied.length===0){
+    h+='<div style="text-align:center;padding:1.5rem"><div style="font-size:40px">🌍</div><p class="muted" style="margin-top:8px">No languages started yet.</p><button class="btn-sm" style="margin-top:12px" onclick="goPage(\'courses\')">Browse courses</button></div>';
+  } else {
+    studied.forEach(function(lid){
+      var lang=LANGUAGES.find(function(l){return l.id===lid});
+      var prog=u.progress[lid]||{};
+      var allL=Object.values(COURSES[lid]||{}).reduce(function(a,arr){return a.concat(arr);},[]).reduce(function(a,m){return a.concat(m.lessons||[]);},[]);
+      var pct=allL.length?Math.round((Object.keys(prog).length/allL.length)*100):0;
+      h+='<div style="margin-bottom:14px;cursor:pointer" onclick="goPage(\'language\',\''+lid+'\')">';
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span>'+lang.flag+' <b>'+lang.name+'</b></span><span class="muted">'+pct+'%</span></div>';
+      h+=pbar(pct)+'</div>';
+    });
+  }
+  h+='</div>';
+
+  // achievements preview
+  h+='<div class="card"><h3 style="font-size:17px;font-weight:600;margin-bottom:1rem">Achievements</h3>';
+  ACHIEVEMENTS.slice(0,6).forEach(function(a){
+    var earned=u.achievements.includes(a.id);
+    h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;opacity:'+(earned?1:0.35)+'">';
+    h+='<span style="font-size:18px">'+a.icon+'</span>';
+    h+='<div style="flex:1"><div style="font-size:13px;font-weight:600">'+a.title+'</div><div class="muted" style="font-size:11px">'+a.desc+'</div></div>';
+    if(earned) h+='<span style="color:#34d399">✓</span>';
+    h+='</div>';
+  });
+  h+='<button class="btn-ghost" style="width:100%;margin-top:6px;font-size:13px;padding:8px" onclick="goPage(\'achievements\')">View all</button>';
+  h+='</div></div>';
+
+  // pick language
+  h+='<div class="card"><h3 style="font-size:17px;font-weight:600;margin-bottom:4px">Pick a language</h3><div class="grid-lang">';
+  LANGUAGES.forEach(function(lang){
+    h+='<div class="card-hover" style="text-align:center;padding:1rem" onclick="goPage(\'language\',\''+lang.id+'\')">';
+    h+='<div style="font-size:36px">'+lang.flag+'</div><div style="font-weight:600;margin-top:6px;font-size:14px">'+lang.name+'</div><div class="muted" style="font-size:12px">'+lang.learners+'</div></div>';
+  });
+  h+='</div></div>';
+  html("pg-dashboard",h);
+}
+
+function statCard(icon,val,label,color){
+  return '<div class="card stat-card"><div class="stat-icon">'+icon+'</div><div class="stat-value" style="color:'+color+'">'+val+'</div><div class="stat-label">'+label+'</div></div>';
+}
+
+// ── COURSES ───────────────────────────────────────────────────────────────────
+function renderCourses(){
+  var h='<h2 style="font-size:24px;font-weight:700;margin-bottom:4px">All Courses</h2><p class="muted" style="margin-bottom:1.5rem">Choose a language to start learning</p><div class="grid-courses">';
+  LANGUAGES.forEach(function(lang){
+    h+='<div class="card-hover" style="text-align:center;padding:2rem 1rem" onclick="goPage(\'language\',\''+lang.id+'\')">';
+    h+='<div style="font-size:52px">'+lang.flag+'</div>';
+    h+='<div style="font-weight:700;font-size:18px;margin:8px 0 4px">'+lang.name+'</div>';
+    h+='<div class="muted">'+lang.learners+'</div>';
+    h+='<div style="margin-top:10px;display:flex;justify-content:center;gap:6px"><span class="tag" style="font-size:10px;padding:2px 8px">beg</span><span class="tag" style="font-size:10px;padding:2px 8px">int</span><span class="tag" style="font-size:10px;padding:2px 8px">adv</span></div>';
+    h+='</div>';
+  });
+  h+='</div>';
+  html("pg-courses",h);
+}
+
+// ── LANGUAGE PAGE ─────────────────────────────────────────────────────────────
+function renderLanguage(langId){
+  var lang=LANGUAGES.find(function(l){return l.id===langId});
+  var courses=COURSES[langId]||{};
+  var exams=EXAMS[langId]||[];
+  var prog=(currentUser.progress||{})[langId]||{};
+  var h='<div style="display:flex;align-items:center;gap:16px;margin-bottom:2rem">';
+  h+='<button class="btn-ghost" style="padding:8px 14px" onclick="goPage(\'dashboard\')">← Back</button>';
+  h+='<span style="font-size:44px">'+lang.flag+'</span>';
+  h+='<div><h1 style="font-size:28px;font-weight:800;margin-bottom:2px">'+lang.name+'</h1><p class="muted">'+lang.learners+'</p></div></div>';
+
+  ["beginner","intermediate","advanced"].forEach(function(level){
+    var mods=courses[level]||[];
+    if(!mods.length) return;
+    var allL=mods.reduce(function(a,m){return a.concat(m.lessons||[]);},[]);
+    var done=allL.filter(function(l){return prog[l.id]}).length;
+    var pct=allL.length?Math.round((done/allL.length)*100):0;
+    var c=lvlColor(level);
+    h+='<div class="card" style="margin-bottom:1.5rem">';
+    h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">';
+    h+='<div style="display:flex;align-items:center;gap:10px"><span class="lvl-badge" style="background:'+c+'33;color:'+c+'">'+level+'</span>';
+    h+='<span style="font-size:17px;font-weight:600">'+level.charAt(0).toUpperCase()+level.slice(1)+' Level</span></div>';
+    h+='<span class="muted">'+pct+'% complete</span></div>';
+    h+=pbar(pct,'linear-gradient(90deg,'+c+',#60a5fa)');
+    h+='<div class="grid-modules">';
+    mods.forEach(function(mod){
+      var ml=mod.lessons||[];
+      var md=ml.filter(function(l){return prog[l.id]}).length;
+      var mp=ml.length?Math.round((md/ml.length)*100):0;
+      h+='<div class="card-hover" style="padding:1rem'+(mp===100?';border-color:rgba(52,211,153,.4)':'')+'" ';
+      h+='onclick="goPage(\'module\',\''+langId+'\',\''+mod.id+'\',\''+level+'\')">';
+      h+='<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="font-size:13px">'+mod.title+'</b>'+(mp===100?'<span>✅</span>':'')+'</div>';
+      h+='<div class="muted" style="font-size:12px;margin-bottom:6px">'+ml.length+' lessons</div>';
+      h+=pbar(mp,'linear-gradient(90deg,'+c+',#60a5fa)');
+      h+='<div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted">'+md+'/'+ml.length+'</span>'+xptag(mod.xp)+'</div></div>';
+    });
+    h+='</div></div>';
+  });
+
+  if(exams.length){
+    h+='<div class="card"><h3 style="font-size:17px;font-weight:600;margin-bottom:4px">📋 Exams</h3>';
+    h+='<p class="muted" style="margin-bottom:1rem">Test your knowledge and earn certificates</p>';
+    h+='<div class="grid-exams">';
+    exams.forEach(function(exam){
+      var res=(currentUser.examsResults||{})[exam.id];
+      h+='<div class="card"'+(res&&res.passed?' style="border-color:rgba(52,211,153,.4)"':'')+'>';
+      h+='<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>'+exam.title+'</b>'+(res&&res.passed?'<span style="font-size:20px">🏆</span>':'')+'</div>';
+      h+='<div class="muted" style="font-size:13px;margin-bottom:4px">'+exam.questions.length+' questions · Pass: '+exam.passMark+'%</div>';
+      if(res) h+='<div style="font-size:13px;color:'+(res.passed?'#34d399':'#f87171')+';margin-bottom:6px">Last score: '+res.score+'%</div>';
+      h+='<div style="display:flex;gap:8px;margin-top:10px;align-items:center">';
+      h+='<button class="btn-sm" style="flex:1" onclick="startExam(\''+exam.id+'\',\''+langId+'\')">'+(res?"Retake exam":"Take exam")+'</button>';
+      h+=xptag(exam.xp)+'</div></div>';
+    });
+    h+='</div></div>';
+  }
+  html("pg-language",h);
+}
+
+// ── MODULE PAGE ───────────────────────────────────────────────────────────────
+function renderModule(langId,moduleId,level){
+  var lang=LANGUAGES.find(function(l){return l.id===langId});
+  var mod=(COURSES[langId]&&COURSES[langId][level]||[]).find(function(m){return m.id===moduleId});
+  if(!mod){html("pg-module",'<div class="card" style="text-align:center">Module not found.</div>');return;}
+  var prog=(currentUser.progress||{})[langId]||{};
+  var h='<div style="display:flex;align-items:center;gap:10px;margin-bottom:2rem">';
+  h+='<button class="btn-ghost" style="padding:8px 14px" onclick="goPage(\'language\',\''+langId+'\')">← '+lang.name+'</button>';
+  h+='<span class="muted">/</span><span style="font-weight:600">'+mod.title+'</span></div>';
+  h+='<div class="card" style="margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center">';
+  h+='<div><h2 style="font-size:22px;font-weight:700;margin-bottom:4px">'+mod.title+'</h2>';
+  h+='<p class="muted">'+mod.lessons.length+' lessons in this module</p></div>'+xptag(mod.xp)+'</div>';
+  mod.lessons.forEach(function(les,i){
+    var done=!!prog[les.id];
+    h+='<div class="lesson-item" onclick="startLesson(\''+langId+'\',\''+mod.id+'\',\''+les.id+'\')">';
+    h+='<div style="display:flex;align-items:center;gap:16px">';
+    h+='<div class="lesson-num" style="background:'+(done?'rgba(52,211,153,.2)':'rgba(167,139,250,.2)')+';border:2px solid '+(done?'#34d399':'rgba(167,139,250,.5)')+'">'+( done?'✓':(i+1))+'</div>';
+    h+='<div><div style="font-weight:600">'+les.title+'</div>';
+    var t=les.type==="flashcard"?"🃏 Flashcards":"📝 Quiz";
+    var n=les.type==="flashcard"?les.content.length:(les.questions||[]).length;
+    h+='<div class="muted">'+t+' · '+n+' items</div></div></div>';
+    h+='<button class="'+(done?'btn-ghost':'btn-sm')+'" style="'+(done?'font-size:13px;padding:8px 14px':'')+'" onclick="event.stopPropagation();startLesson(\''+langId+'\',\''+mod.id+'\',\''+les.id+'\')">'+( done?'Review':'Start')+'</button>';
+    h+='</div>';
+  });
+  html("pg-module",h);
+}
+
+// ── LESSONS ───────────────────────────────────────────────────────────────────
+var fcIdx=0, fcFlipped=false;
+
+function startLesson(langId,modId,lesId){
+  var level=currentLevel;
+  var mod=(COURSES[langId]&&COURSES[langId][level]||[]).find(function(m){return m.id===modId});
+  if(!mod) return;
+  var les=mod.lessons.find(function(l){return l.id===lesId});
+  if(!les) return;
+  activeLesson={les:les,langId:langId,modId:modId};
+  pages.forEach(function(x){hide("pg-"+x)});
+  show("pg-lesson");
+  if(les.type==="flashcard") renderFlashcard();
+  else renderQuiz();
+}
+
+function renderFlashcard(){
+  var les=activeLesson.les;
+  fcIdx=0; fcFlipped=false;
+  drawFlashcard();
+}
+
+function drawFlashcard(){
+  var les=activeLesson.les;
+  var cards=les.content;
+  var pct=Math.round((fcIdx/cards.length)*100);
+  var c=cards[fcIdx];
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">';
+  h+='<button class="btn-ghost" style="padding:8px 14px" onclick="exitLesson()">← Exit</button>';
+  h+='<span class="muted">'+(fcIdx+1)+' / '+cards.length+'</span>';
+  h+='<span class="tag">'+les.title+'</span></div>';
+  h+=pbar(pct);
+  h+='<div style="display:flex;flex-direction:column;align-items:center;margin-top:2rem">';
+  h+='<div class="flashcard '+(fcFlipped?'back':'front')+'" onclick="flipCard()" id="fc-card">';
+  h+='<div class="muted" style="font-size:13px;margin-bottom:8px">'+(fcFlipped?'Translation':'Tap to reveal')+'</div>';
+  h+='<div style="font-size:32px;font-weight:700">'+(fcFlipped?c.back:c.front)+'</div>';
+  if(fcFlipped&&c.example) h+='<div class="muted" style="font-size:14px;font-style:italic;margin-top:10px">"'+c.example+'"</div>';
+  h+='</div>';
+  h+='<p class="muted" style="margin-top:1rem;font-size:13px">Tap the card to '+(fcFlipped?'hide':'see')+' the translation</p>';
+  h+='<div style="display:flex;gap:12px;margin-top:1.5rem">';
+  h+='<button class="btn-ghost" onclick="fcNav(-1)" '+(fcIdx===0?'disabled style="opacity:.4"':'')+'>← Prev</button>';
+  h+='<button class="btn-sm" onclick="fcNav(1)">'+(fcIdx+1<cards.length?'Next →':'Finish')+'</button></div></div>';
+  html("pg-lesson",h);
+}
+
+function flipCard(){fcFlipped=!fcFlipped;drawFlashcard()}
+function fcNav(dir){
+  var cards=activeLesson.les.content;
+  if(dir===1&&fcIdx+1>=cards.length){showLessonDone("flashcard");}
+  else{fcIdx=Math.max(0,Math.min(cards.length-1,fcIdx+dir));fcFlipped=false;drawFlashcard();}
+}
+
+// quiz state
+var qIdx=0,qSel=null,qConf=false,qScore=0;
+
+function renderQuiz(){
+  var les=activeLesson.les;
+  qIdx=0; qSel=null; qConf=false; qScore=0;
+  drawQuiz();
+}
+
+function drawQuiz(){
+  var les=activeLesson.les;
+  var qs=les.questions;
+  var q=qs[qIdx];
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">';
+  h+='<button class="btn-ghost" style="padding:8px 14px" onclick="exitLesson()">← Exit</button>';
+  h+='<span class="muted">Question '+(qIdx+1)+' of '+qs.length+'</span>';
+  h+='<span style="color:#34d399;font-weight:600">Score: '+qScore+'</span></div>';
+  h+=pbar(Math.round((qIdx/qs.length)*100));
+  h+='<div style="max-width:520px;margin:2rem auto">';
+  h+='<div class="card" style="text-align:center;margin-bottom:1.5rem;padding:1.5rem">';
+  h+='<p style="font-size:18px;font-weight:600;line-height:1.5">'+q.q+'</p></div>';
+  q.opts.forEach(function(opt,i){
+    var cls="opt"+(qConf?" disabled":"");
+    if(qConf){
+      if(i===q.answer) cls+=" correct";
+      else if(i===qSel) cls+=" wrong";
+    } else if(i===qSel) cls+=" selected";
+    var onclick=qConf?"":'onclick="qSelect('+i+')"';
+    h+='<div class="'+cls+'" '+onclick+'>';
+    h+='<span class="opt-letter">'+["A","B","C","D"][i]+'</span>';
+    h+='<span style="font-weight:500">'+opt+'</span>';
+    if(qConf&&i===q.answer) h+='<span style="margin-left:auto;color:#34d399">✓</span>';
+    if(qConf&&i===qSel&&i!==q.answer) h+='<span style="margin-left:auto;color:#f87171">✗</span>';
+    h+='</div>';
+  });
+  h+='<div style="display:flex;justify-content:center;margin-top:1.5rem">';
+  if(!qConf){
+    h+='<button class="btn-sm" onclick="qConfirm()" '+(qSel===null?'disabled style="opacity:.4"':'')+'>Check answer</button>';
+  } else {
+    h+='<button class="btn-sm" onclick="qNext()">'+(qIdx+1<qs.length?'Next →':'See results')+'</button>';
+  }
+  h+='</div></div>';
+  html("pg-lesson",h);
+}
+
+function qSelect(i){if(qConf)return;qSel=i;drawQuiz()}
+function qConfirm(){
+  if(qSel===null)return;
+  if(qSel===activeLesson.les.questions[qIdx].answer) qScore++;
+  qConf=true;drawQuiz();
+}
+function qNext(){
+  var qs=activeLesson.les.questions;
+  if(qIdx+1>=qs.length){
+    showQuizResult();
+  } else {
+    qIdx++;qSel=null;qConf=false;drawQuiz();
+  }
+}
+
+function showQuizResult(){
+  var qs=activeLesson.les.questions;
+  var pct=Math.round((qScore/qs.length)*100);
+  var h='<div style="text-align:center;padding:4rem 2rem">';
+  h+='<div style="font-size:64px">'+(pct>=70?'🎯':'📖')+'</div>';
+  h+='<h2 style="font-size:22px;font-weight:700;margin:1rem 0 .5rem">'+(pct>=70?'Great job!':'Keep practicing!')+'</h2>';
+  h+='<div style="font-size:48px;font-weight:900;color:'+(pct>=70?'#34d399':'#f87171')+';margin:1rem 0">'+pct+'%</div>';
+  h+='<p class="muted">'+qScore+' out of '+qs.length+' correct</p>';
+  h+='<div style="display:flex;gap:16px;justify-content:center;margin-top:2rem">';
+  h+='<button class="btn-ghost" onclick="exitLesson()">Back</button>';
+  h+='<button class="btn-sm" onclick="completeLesson()">Continue ✓</button></div></div>';
+  html("pg-lesson",h);
+}
+
+function showLessonDone(type){
+  var les=activeLesson.les;
+  var h='<div style="text-align:center;padding:4rem 2rem">';
+  h+='<div style="font-size:64px">🎉</div>';
+  h+='<h2 style="font-size:22px;font-weight:700;margin:1rem 0 .5rem">Lesson complete!</h2>';
+  h+='<p class="muted">You reviewed all '+les.content.length+' flashcards.</p>';
+  h+='<div style="display:flex;gap:16px;justify-content:center;margin-top:2rem">';
+  h+='<button class="btn-ghost" onclick="exitLesson()">Back to module</button>';
+  h+='<button class="btn-sm" onclick="completeLesson()">Mark as complete ✓</button></div></div>';
+  html("pg-lesson",h);
+}
+
+function completeLesson(){
+  var u=currentUser;
+  var les=activeLesson.les;
+  var langId=activeLesson.langId;
+  if(!u.progress) u.progress={};
+  if(!u.progress[langId]) u.progress[langId]={};
+  if(!u.progress[langId][les.id]){
+    u.progress[langId][les.id]=true;
+    u.lessonsCompleted=(u.lessonsCompleted||0)+1;
+    var s=new Set(Object.keys(u.progress).filter(function(k){return Object.keys(u.progress[k]).length>0}));
+    u.languagesStudied=s.size;
+  }
+  checkAchievements(u);
+  saveUser(u); currentUser=u; updateNavXP();
+  exitLesson();
+}
+
+function exitLesson(){
+  hide("pg-lesson");
+  goPage("module",currentLangId,currentModuleId,currentLevel);
+}
+
+// ── EXAMS ─────────────────────────────────────────────────────────────────────
+var examId=null,examLangId=null;
+var eIdx=0,eSel=null,eConf=false,eAnswers={};
+
+function startExam(id,langId){
+  examId=id; examLangId=langId;
+  eIdx=0;eSel=null;eConf=false;eAnswers={};
+  pages.forEach(function(x){hide("pg-"+x)});
+  show("pg-exam");
+  renderExamIntro();
+}
+
+function getExam(){
+  var exams=EXAMS[examLangId]||[];
+  return exams.find(function(e){return e.id===examId});
+}
+
+function renderExamIntro(){
+  var exam=getExam(); if(!exam) return;
+  var h='<div style="max-width:520px;margin:0 auto;text-align:center;padding:3rem 1rem">';
+  h+='<div style="font-size:64px">📋</div>';
+  h+='<h2 style="font-size:22px;font-weight:700;margin:1rem 0">'+exam.title+'</h2>';
+  h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:2rem 0">';
+  h+=statCard("❓",exam.questions.length,"Questions","#a78bfa");
+  h+=statCard("🎯",exam.passMark+"%","Pass mark","#34d399");
+  h+=statCard("⚡",exam.xp+" XP","Reward","#fbbf24");
+  h+='</div>';
+  h+='<p class="muted" style="margin-bottom:2rem">Answer all questions carefully. You need '+exam.passMark+'% to pass.</p>';
+  h+='<div style="display:flex;gap:16px;justify-content:center">';
+  h+='<button class="btn-ghost" onclick="exitExam()">Cancel</button>';
+  h+='<button class="btn-sm" onclick="beginExam()">Begin exam</button></div></div>';
+  html("pg-exam",h);
+}
+
+function beginExam(){drawExamQ()}
+
+function drawExamQ(){
+  var exam=getExam(); if(!exam) return;
+  var q=exam.questions[eIdx];
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">';
+  h+='<span class="tag">📋 '+exam.title+'</span>';
+  h+='<span class="muted">'+(eIdx+1)+' / '+exam.questions.length+'</span></div>';
+  h+=pbar(Math.round((eIdx/exam.questions.length)*100),'linear-gradient(90deg,#fbbf24,#f59e0b)');
+  h+='<div style="max-width:520px;margin:2rem auto">';
+  h+='<div class="card" style="text-align:center;margin-bottom:1.5rem;padding:1.5rem">';
+  h+='<p style="font-size:18px;font-weight:600;line-height:1.5">'+q.q+'</p></div>';
+  q.opts.forEach(function(opt,i){
+    var cls="opt"+(eConf?" disabled":"");
+    if(eConf){
+      if(i===q.answer) cls+=" correct";
+      else if(i===eSel) cls+=" wrong";
+    } else if(i===eSel) cls+=" selected";
+    var onclick=eConf?"":'onclick="eSel_('+i+')"';
+    h+='<div class="'+cls+'" '+onclick+'>';
+    h+='<span class="opt-letter">'+["A","B","C","D"][i]+'</span>';
+    h+='<span style="font-weight:500">'+opt+'</span>';
+    if(eConf&&i===q.answer) h+='<span style="margin-left:auto;color:#34d399">✓</span>';
+    if(eConf&&i===eSel&&i!==q.answer) h+='<span style="margin-left:auto;color:#f87171">✗</span>';
+    h+='</div>';
+  });
+  h+='<div style="display:flex;justify-content:center;margin-top:1.5rem">';
+  if(!eConf){
+    h+='<button class="btn-sm" onclick="eConfirm()" '+(eSel===null?'disabled style="opacity:.4"':'')+'>Confirm answer</button>';
+  } else {
+    h+='<button class="btn-sm" onclick="eNext()">'+(eIdx+1<exam.questions.length?'Next →':'Finish exam')+'</button>';
+  }
+  h+='</div></div>';
+  html("pg-exam",h);
+}
+
+function eSel_(i){if(eConf)return;eSel=i;drawExamQ()}
+function eConfirm(){if(eSel===null)return;eAnswers[eIdx]=eSel;eConf=true;drawExamQ()}
+function eNext(){
+  var exam=getExam();
+  eAnswers[eIdx]=eSel;
+  if(eIdx+1>=exam.questions.length){
+    var correct=exam.questions.filter(function(q,i){return eAnswers[i]===q.answer}).length;
+    var score=Math.round((correct/exam.questions.length)*100);
+    finishExam(score,score>=exam.passMark);
+  } else {
+    eIdx++;eSel=null;eConf=false;drawExamQ();
+  }
+}
+
+function finishExam(score,passed){
+  var exam=getExam();
+  var u=currentUser;
+  if(!u.examsResults) u.examsResults={};
+  var prev=u.examsResults[exam.id];
+  if(passed&&(!prev||!prev.passed)){
+    u.examsPassed=(u.examsPassed||0)+1;
+    u.totalXP=(u.totalXP||0)+exam.xp;
+  }
+  u.examsResults[exam.id]={score:score,passed:passed,date:new Date().toISOString()};
+  checkAchievements(u);
+  saveUser(u); currentUser=u; updateNavXP();
+
+  var h='<div style="text-align:center;padding:4rem 2rem;max-width:460px;margin:0 auto">';
+  h+='<div style="font-size:72px">'+(passed?'🏆':'📖')+'</div>';
+  h+='<h2 style="font-size:24px;font-weight:700;color:'+(passed?'#34d399':'#f87171')+';margin:1rem 0">'+(passed?'Exam Passed!':'Not quite there')+'</h2>';
+  h+='<div style="font-size:60px;font-weight:900;color:'+(passed?'#34d399':'#f87171')+';margin:1rem 0">'+score+'%</div>';
+  h+='<p class="muted">'+(passed?'Congratulations! You passed with '+score+'%.':'You scored '+score+'%. Need '+exam.passMark+'% to pass. Keep studying!')+'</p>';
+  if(passed){
+    h+='<div class="cert-box"><div style="font-size:36px">🎖️</div><h3 style="color:#fbbf24;margin:.5rem 0">Certificate earned!</h3><p class="muted" style="margin-bottom:8px">'+exam.title+'</p>'+xptag(exam.xp)+'</div>';
+  }
+  h+='<button class="btn-sm" style="margin-top:1rem" onclick="exitExam()">Back to course</button></div>';
+  html("pg-exam",h);
+}
+
+function exitExam(){
+  hide("pg-exam");
+  goPage("language",examLangId);
+}
+
+// ── ACHIEVEMENTS ──────────────────────────────────────────────────────────────
+function renderAchievements(){
+  var u=currentUser;
+  var h='<h2 style="font-size:24px;font-weight:700;margin-bottom:4px">🎖️ Achievements</h2>';
+  h+='<p class="muted" style="margin-bottom:1.5rem">Complete milestones to earn badges.</p>';
+  h+='<div class="grid-ach">';
+  ACHIEVEMENTS.forEach(function(a){
+    var earned=u.achievements.includes(a.id);
+    h+='<div class="card" style="text-align:center;opacity:'+(earned?1:0.4)+';'+(earned?'border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.07)':'')+'">';
+    h+='<div style="font-size:40px;margin-bottom:8px">'+a.icon+'</div>';
+    h+='<div style="font-weight:700;font-size:15px;margin-bottom:4px">'+a.title+'</div>';
+    h+='<div class="muted" style="font-size:13px">'+a.desc+'</div>';
+    h+='<div style="margin-top:10px;font-size:13px;font-weight:600;color:'+(earned?'#fbbf24':'rgba(255,255,255,.4)')+'">'+(earned?'✓ Earned':'Locked')+'</div>';
+    h+='</div>';
+  });
+  h+='</div>';
+  html("pg-achievements",h);
+}
+
+// ── PROFILE ───────────────────────────────────────────────────────────────────
+function renderProfile(){
+  var u=currentUser;
+  var h='<div style="max-width:580px;margin:0 auto">';
+  h+='<h2 style="font-size:24px;font-weight:700;margin-bottom:1.5rem">Your profile</h2>';
+  h+='<div class="card" style="display:flex;align-items:center;gap:20px;margin-bottom:1.5rem">';
+  h+='<div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex-shrink:0">'+u.name.charAt(0).toUpperCase()+'</div>';
+  h+='<div><h3 style="font-size:18px;font-weight:700;margin-bottom:2px">'+u.name+'</h3>';
+  h+='<p class="muted">'+u.email+'</p>';
+  h+='<p class="muted" style="font-size:12px">Member since '+new Date(u.createdAt).toLocaleDateString()+'</p></div></div>';
+  h+='<div class="grid-half">';
+  h+=statCard("⚡",u.totalXP,"Total XP","#a78bfa");
+  h+=statCard("📚",u.lessonsCompleted,"Lessons done","#34d399");
+  h+=statCard("🏆",u.examsPassed,"Exams passed","#fbbf24");
+  h+=statCard("🎖️",u.achievements.length,"Achievements","#60a5fa");
+  h+='</div>';
+  h+='<button class="btn-danger" onclick="logout()">Sign out</button></div>';
+  html("pg-profile",h);
+}
+
+// ── ACHIEVEMENTS CHECK ────────────────────────────────────────────────────────
+function checkAchievements(u){
+  ACHIEVEMENTS.forEach(function(a){
+    if(!u.achievements.includes(a.id)&&a.check(u)){
+      u.achievements.push(a.id);
+    }
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+(function(){
+  var s=getSession();
+  if(s){
+    var u=getUser(s);
+    if(u){loginUser(u);return;}
+  }
+  show("screen-landing");
+})();
+</script>
+</body>
+</html>

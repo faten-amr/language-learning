@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LinguaFlow – Learn Languages</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f0c29; color: #fff; }
+  input::placeholder { color: rgba(255,255,255,0.35); }
+  input:focus { border-color: rgba(167,139,250,0.7) !important; outline: none; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+  ::-webkit-scrollbar-thumb { background: rgba(167,139,250,0.4); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+
+const LANGUAGES = [
+  { id: "spanish",  name: "Spanish",  flag: "🇪🇸", learners: "580M speakers" },
+  { id: "french",   name: "French",   flag: "🇫🇷", learners: "280M speakers" },
+  { id: "german",   name: "German",   flag: "🇩🇪", learners: "130M speakers" },
+  { id: "japanese", name: "Japanese", flag: "🇯🇵", learners: "125M speakers" },
+  { id: "arabic",   name: "Arabic",   flag: "🇸🇦", learners: "420M speakers" },
+  { id: "mandarin", name: "Mandarin", flag: "🇨🇳", learners: "1.1B speakers" },
+];
+
+const COURSES = {
+  spanish: {
+    beginner: [
+      { id:"sp-b1", title:"Greetings & Basics", xp:50, lessons:[
+        { id:"l1", title:"Hello & Goodbye", type:"flashcard", content:[
+          { front:"Hello",         back:"Hola",       example:"¡Hola! ¿Cómo estás?" },
+          { front:"Goodbye",       back:"Adiós",      example:"¡Adiós! Hasta luego." },
+          { front:"Please",        back:"Por favor",  example:"Un café, por favor." },
+          { front:"Thank you",     back:"Gracias",    example:"Muchas gracias." },
+          { front:"You're welcome",back:"De nada",    example:"De nada, amigo." },
+        ]},
+        { id:"l2", title:"Basic Quiz", type:"quiz", questions:[
+          { q:"How do you say 'Hello' in Spanish?",    opts:["Bonjour","Hola","Ciao","Hallo"],               answer:1 },
+          { q:"What does 'Gracias' mean?",              opts:["Please","Sorry","Thank you","Hello"],          answer:2 },
+          { q:"How do you say 'Goodbye'?",              opts:["Adiós","Hola","Sí","No"],                      answer:0 },
+          { q:"'Por favor' means?",                     opts:["Thank you","Goodbye","You're welcome","Please"],answer:3 },
+        ]},
+      ]},
+      { id:"sp-b2", title:"Numbers 1–20", xp:60, lessons:[
+        { id:"l3", title:"Numbers Flashcards", type:"flashcard", content:[
+          { front:"One",    back:"Uno",    example:"Tengo uno." },
+          { front:"Two",    back:"Dos",    example:"Dos personas." },
+          { front:"Three",  back:"Tres",   example:"Tres amigos." },
+          { front:"Ten",    back:"Diez",   example:"Diez minutos." },
+          { front:"Twenty", back:"Veinte", example:"Tengo veinte años." },
+        ]},
+        { id:"l4", title:"Numbers Quiz", type:"quiz", questions:[
+          { q:"What is 'cinco'?",                     opts:["3","4","5","6"],                       answer:2 },
+          { q:"How do you say '10' in Spanish?",      opts:["Ocho","Diez","Doce","Cero"],           answer:1 },
+          { q:"'Veinte' means?",                      opts:["12","15","18","20"],                   answer:3 },
+        ]},
+      ]},
+      { id:"sp-b3", title:"Colors", xp:55, lessons:[
+        { id:"l5", title:"Colors Flashcards", type:"flashcard", content:[
+          { front:"Red",    back:"Rojo",     example:"El coche es rojo." },
+          { front:"Blue",   back:"Azul",     example:"El cielo es azul." },
+          { front:"Green",  back:"Verde",    example:"La planta es verde." },
+          { front:"Yellow", back:"Amarillo", example:"El sol es amarillo." },
+          { front:"White",  back:"Blanco",   example:"La nieve es blanca." },
+          { front:"Black",  back:"Negro",    example:"El gato es negro." },
+        ]},
+      ]},
+    ],
+    intermediate: [
+      { id:"sp-i1", title:"Present Tense Verbs", xp:80, lessons:[
+        { id:"l6", title:"Common Verbs", type:"flashcard", content:[
+          { front:"To eat",   back:"Comer",  example:"Yo como arroz." },
+          { front:"To drink", back:"Beber",  example:"Ella bebe agua." },
+          { front:"To speak", back:"Hablar", example:"Nosotros hablamos español." },
+          { front:"To live",  back:"Vivir",  example:"Ellos viven en Madrid." },
+          { front:"To work",  back:"Trabajar",example:"Yo trabajo mucho." },
+        ]},
+        { id:"l7", title:"Verb Quiz", type:"quiz", questions:[
+          { q:"Complete: 'Yo ___ español.' (to speak)", opts:["como","hablo","bebo","vivo"],     answer:1 },
+          { q:"'Comer' means?",                          opts:["To drink","To live","To eat","To sleep"], answer:2 },
+          { q:"She drinks = Ella ___",                   opts:["come","vive","habla","bebe"],    answer:3 },
+          { q:"We live = Nosotros ___",                  opts:["comemos","bebemos","hablamos","vivimos"], answer:3 },
+        ]},
+      ]},
+      { id:"sp-i2", title:"Family Vocabulary", xp:70, lessons:[
+        { id:"l8", title:"Family Members", type:"flashcard", content:[
+          { front:"Mother",  back:"Madre",   example:"Mi madre es amable." },
+          { front:"Father",  back:"Padre",   example:"Mi padre trabaja mucho." },
+          { front:"Brother", back:"Hermano", example:"Tengo un hermano." },
+          { front:"Sister",  back:"Hermana", example:"Mi hermana es estudiante." },
+          { front:"Son",     back:"Hijo",    example:"Mi hijo tiene cinco años." },
+          { front:"Daughter",back:"Hija",    example:"Mi hija es inteligente." },
+        ]},
+      ]},
+    ],
+    advanced: [
+      { id:"sp-a1", title:"Subjunctive Mood", xp:120, lessons:[
+        { id:"l9", title:"Subjunctive Basics", type:"flashcard", content:[
+          { front:"I want you to come",   back:"Quiero que vengas",      example:"Quiero que vengas a la fiesta." },
+          { front:"It's important that",  back:"Es importante que",      example:"Es importante que estudies." },
+          { front:"I hope that",          back:"Espero que",             example:"Espero que tengas suerte." },
+          { front:"I doubt that",         back:"Dudo que",               example:"Dudo que él sepa la respuesta." },
+        ]},
+        { id:"l10", title:"Subjunctive Quiz", type:"quiz", questions:[
+          { q:"'Quiero que vengas' means?", opts:["I want to come","I want you to come","You want me to come","We want to come"], answer:1 },
+          { q:"Which triggers subjunctive?", opts:["Yo sé que","Yo veo que","Es importante que","Yo creo que"], answer:2 },
+          { q:"'Espero que' means?",         opts:["I know that","I see that","I doubt that","I hope that"], answer:3 },
+        ]},
+      ]},
+    ],
+  },
+  french: {
+    beginner: [
+      { id:"fr-b1", title:"Bonjour! Basics", xp:50, lessons:[
+        { id:"fl1", title:"Greetings", type:"flashcard", content:[
+          { front:"Hello",        back:"Bonjour",          example:"Bonjour, comment ça va?" },
+          { front:"Good evening", back:"Bonsoir",          example:"Bonsoir madame." },
+          { front:"Thank you",    back:"Merci",            example:"Merci beaucoup!" },
+          { front:"Please",       back:"S'il vous plaît",  example:"Un café, s'il vous plaît." },
+          { front:"Sorry",        back:"Pardon",           example:"Pardon, excusez-moi." },
+        ]},
+        { id:"fl2", title:"Basics Quiz", type:"quiz", questions:[
+          { q:"How do you say 'Hello' in French?", opts:["Ciao","Hola","Bonjour","Hallo"],            answer:2 },
+          { q:"'Merci' means?",                     opts:["Please","Thank you","Sorry","Hello"],       answer:1 },
+          { q:"'Bonsoir' is said in the?",          opts:["Morning","Afternoon","Evening","Night"],    answer:2 },
+        ]},
+      ]},
+      { id:"fr-b2", title:"Numbers", xp:55, lessons:[
+        { id:"fl3", title:"French Numbers", type:"flashcard", content:[
+          { front:"One",   back:"Un",    example:"Un café s'il vous plaît." },
+          { front:"Two",   back:"Deux",  example:"Deux enfants." },
+          { front:"Three", back:"Trois", example:"Trois amis." },
+          { front:"Ten",   back:"Dix",   example:"Dix minutes." },
+        ]},
+      ]},
+    ],
+    intermediate: [
+      { id:"fr-i1", title:"Common Verbs", xp:75, lessons:[
+        { id:"fl4", title:"Verb Flashcards", type:"flashcard", content:[
+          { front:"To be",    back:"Être",   example:"Je suis étudiant." },
+          { front:"To have",  back:"Avoir",  example:"J'ai une voiture." },
+          { front:"To go",    back:"Aller",  example:"Je vais à Paris." },
+          { front:"To eat",   back:"Manger", example:"Nous mangeons ensemble." },
+        ]},
+      ]},
+    ],
+    advanced: [],
+  },
+  german: {
+    beginner: [
+      { id:"de-b1", title:"Guten Tag! Basics", xp:50, lessons:[
+        { id:"gl1", title:"German Greetings", type:"flashcard", content:[
+          { front:"Hello",      back:"Hallo",     example:"Hallo! Wie geht's?" },
+          { front:"Good day",   back:"Guten Tag", example:"Guten Tag, Herr Müller." },
+          { front:"Thank you",  back:"Danke",     example:"Danke schön!" },
+          { front:"Please",     back:"Bitte",     example:"Ein Bier, bitte." },
+          { front:"Goodbye",    back:"Auf Wiedersehen", example:"Auf Wiedersehen!" },
+        ]},
+        { id:"gl2", title:"Greetings Quiz", type:"quiz", questions:[
+          { q:"How do you say 'Thank you' in German?", opts:["Bitte","Danke","Hallo","Tschüss"], answer:1 },
+          { q:"'Bitte' can mean?",                      opts:["Hello","Goodbye","Please/You're welcome","Thank you"], answer:2 },
+          { q:"Formal goodbye in German?",              opts:["Hallo","Auf Wiedersehen","Danke","Guten Tag"], answer:1 },
+        ]},
+      ]},
+    ],
+    intermediate: [],
+    advanced: [],
+  },
+  japanese: {
+    beginner: [
+      { id:"jp-b1", title:"Konnichiwa! Basics", xp:50, lessons:[
+        { id:"jl1", title:"Japanese Greetings", type:"flashcard", content:[
+          { front:"Hello",         back:"こんにちは (Konnichiwa)",     example:"こんにちは！お元気ですか？" },
+          { front:"Good morning",  back:"おはよう (Ohayou)",           example:"おはようございます！" },
+          { front:"Good evening",  back:"こんばんは (Konbanwa)",       example:"こんばんは！" },
+          { front:"Thank you",     back:"ありがとう (Arigatou)",       example:"ありがとうございます！" },
+          { front:"Please",        back:"お願いします (Onegaishimasu)",example:"コーヒーをお願いします。" },
+          { front:"Goodbye",       back:"さようなら (Sayounara)",      example:"さようなら、またね！" },
+        ]},
+        { id:"jl2", title:"Basics Quiz", type:"quiz", questions:[
+          { q:"'Arigatou' means?",          opts:["Hello","Goodbye","Thank you","Please"],  answer:2 },
+          { q:"Good morning in Japanese?",   opts:["Konnichiwa","Ohayou","Konbanwa","Sayounara"], answer:1 },
+        ]},
+      ]},
+    ],
+    intermediate: [],
+    advanced: [],
+  },
+  arabic: {
+    beginner: [
+      { id:"ar-b1", title:"مرحبا! Basics", xp:50, lessons:[
+        { id:"al1", title:"Arabic Greetings", type:"flashcard", content:[
+          { front:"Hello",         back:"مرحبا (Marhaba)",           example:"مرحبا! كيف حالك؟" },
+          { front:"Good morning",  back:"صباح الخير (Sabah al-khayr)",example:"صباح الخير يا صديقي!" },
+          { front:"Good evening",  back:"مساء الخير (Masa al-khayr)",  example:"مساء الخير!" },
+          { front:"Thank you",     back:"شكراً (Shukran)",           example:"شكراً جزيلاً!" },
+          { front:"Please",        back:"من فضلك (Min fadlak)",      example:"قهوة من فضلك." },
+        ]},
+      ]},
+    ],
+    intermediate: [],
+    advanced: [],
+  },
+  mandarin: {
+    beginner: [
+      { id:"mn-b1", title:"你好! Basics", xp:50, lessons:[
+        { id:"ml1", title:"Mandarin Greetings", type:"flashcard", content:[
+          { front:"Hello",        back:"你好 (Nǐ hǎo)",       example:"你好！你叫什么名字？" },
+          { front:"Good morning", back:"早上好 (Zǎoshang hǎo)",example:"早上好！" },
+          { front:"Thank you",    back:"谢谢 (Xièxiè)",        example:"非常谢谢！" },
+          { front:"Please",       back:"请 (Qǐng)",            example:"请进！" },
+          { front:"Goodbye",      back:"再见 (Zàijiàn)",       example:"再见，明天见！" },
+        ]},
+        { id:"ml2", title:"Basics Quiz", type:"quiz", questions:[
+          { q:"'Xièxiè' means?",            opts:["Hello","Please","Thank you","Goodbye"], answer:2 },
+          { q:"How do you say 'Goodbye'?",   opts:["Nǐ hǎo","Qǐng","Zàijiàn","Xièxiè"],  answer:2 },
+        ]},
+      ]},
+    ],
+    intermediate: [],
+    advanced: [],
+  },
+};
+
+const EXAMS = {
+  spanish: [
+    { id:"ex-sp-b", title:"Spanish Beginner Exam",      level:"beginner",     passMark:70, xp:200, questions:[
+      { q:"What does 'Hola' mean?",                  opts:["Goodbye","Hello","Please","Thanks"],              answer:1 },
+      { q:"How do you say 'Thank you'?",              opts:["Por favor","De nada","Gracias","Adiós"],          answer:2 },
+      { q:"'Rojo' is which color?",                   opts:["Blue","Green","Red","Yellow"],                    answer:2 },
+      { q:"What number is 'cinco'?",                  opts:["3","5","7","9"],                                  answer:1 },
+      { q:"'Madre' means?",                           opts:["Sister","Father","Mother","Brother"],             answer:2 },
+      { q:"How do you say 'I eat'?",                  opts:["Yo bebo","Yo hablo","Yo vivo","Yo como"],         answer:3 },
+      { q:"What does 'Azul' mean?",                   opts:["Red","Blue","Green","Yellow"],                    answer:1 },
+      { q:"'Dos' is?",                                opts:["1","2","3","4"],                                  answer:1 },
+      { q:"How do you say 'Brother'?",                opts:["Madre","Padre","Hermano","Hermana"],              answer:2 },
+      { q:"'De nada' means?",                         opts:["Please","Thank you","You're welcome","Sorry"],    answer:2 },
+    ]},
+    { id:"ex-sp-i", title:"Spanish Intermediate Exam", level:"intermediate",  passMark:70, xp:350, questions:[
+      { q:"Complete: 'Ella ___ agua' (to drink)",    opts:["come","habla","bebe","vive"],                     answer:2 },
+      { q:"'Hablar' means?",                          opts:["To eat","To speak","To live","To drink"],         answer:1 },
+      { q:"What triggers subjunctive?",               opts:["Yo sé que","Es importante que","Yo veo","Yo creo"], answer:1 },
+      { q:"'Mi hermana es estudiante' means?",        opts:["My brother is a student","My sister is a student","My mother is a student","My father is a student"], answer:1 },
+      { q:"How do you say 'We speak'?",               opts:["Yo hablo","Tú hablas","Ellos hablan","Nosotros hablamos"], answer:3 },
+      { q:"'Trabajar' means?",                        opts:["To eat","To drink","To work","To live"],          answer:2 },
+    ]},
+  ],
+  french: [
+    { id:"ex-fr-b", title:"French Beginner Exam", level:"beginner", passMark:70, xp:200, questions:[
+      { q:"How do you say 'Hello' in French?",        opts:["Ciao","Hola","Bonjour","Hallo"],                 answer:2 },
+      { q:"'Merci' means?",                            opts:["Please","Thank you","Sorry","Hello"],            answer:1 },
+      { q:"Good evening in French?",                   opts:["Bonjour","Bonsoir","Bonne nuit","Salut"],        answer:1 },
+      { q:"How do you say 'Please'?",                  opts:["Merci","Pardon","S'il vous plaît","Bonjour"],    answer:2 },
+      { q:"'Un' means?",                               opts:["One","Two","Three","Four"],                      answer:0 },
+    ]},
+  ],
+  german: [
+    { id:"ex-de-b", title:"German Beginner Exam", level:"beginner", passMark:70, xp:200, questions:[
+      { q:"How do you say 'Thank you' in German?",    opts:["Bitte","Danke","Hallo","Tschüss"],               answer:1 },
+      { q:"'Bitte' means?",                            opts:["Goodbye","Thank you","Please","Hello"],          answer:2 },
+      { q:"Formal goodbye in German?",                 opts:["Hallo","Auf Wiedersehen","Danke","Guten Tag"],   answer:1 },
+    ]},
+  ],
+};
+
+const ACHIEVEMENTS = [
+  { id:"first-lesson", icon:"🎯", title:"First Step",    desc:"Complete your first lesson",  condition:p => p.lessonsCompleted >= 1  },
+  { id:"five-lessons",  icon:"🔥", title:"On Fire",       desc:"Complete 5 lessons",          condition:p => p.lessonsCompleted >= 5  },
+  { id:"ten-lessons",   icon:"⚡", title:"Dedicated",     desc:"Complete 10 lessons",         condition:p => p.lessonsCompleted >= 10 },
+  { id:"first-exam",    icon:"🏆", title:"Test Taker",    desc:"Pass your first exam",        condition:p => p.examsPassed >= 1       },
+  { id:"two-langs",     icon:"🌍", title:"Multilingual",  desc:"Study 2 languages",           condition:p => p.languagesStudied >= 2  },
+  { id:"500xp",         icon:"💎", title:"XP Hunter",     desc:"Earn 500 XP",                 condition:p => p.totalXP >= 500         },
+  { id:"1000xp",        icon:"👑", title:"Scholar",       desc:"Earn 1000 XP",                condition:p => p.totalXP >= 1000        },
+  { id:"streak3",       icon:"📅", title:"3-Day Streak",  desc:"Study 3 days in a row",       condition:p => p.streak >= 3            },
+];
+
+// ─── STORAGE ──────────────────────────────────────────────────────────────────
+const getUsers    = () => JSON.parse(localStorage.getItem("lf_users")   || "{}");
+const saveUsers   = u  => localStorage.setItem("lf_users", JSON.stringify(u));
+const getSession  = () => localStorage.getItem("lf_session");
+const saveSession = e  => localStorage.setItem("lf_session", e);
+const clearSession= () => localStorage.removeItem("lf_session");
+const getUser     = e  => getUsers()[e] || null;
+const saveUser    = u  => { const us=getUsers(); us[u.email]=u; saveUsers(us); };
+
+function createUser(name, email, password) {
+  const users = getUsers();
+  if (users[email]) return { error: "Email already registered." };
+  const user = { name, email, password, createdAt: new Date().toISOString(),
+    totalXP:0, streak:0, lastStudied:null, lessonsCompleted:0, examsPassed:0,
+    languagesStudied:0, progress:{}, examsResults:{}, achievements:[] };
+  users[email] = user; saveUsers(users); return { user };
+}
+
+// ─── STYLES ───────────────────────────────────────────────────────────────────
+const card       = { background:"rgba(255,255,255,0.07)", border:"1px solid rgba(255,255,255,0.12)", borderRadius:16, padding:"1.5rem", backdropFilter:"blur(10px)" };
+const cardHover  = { ...card, cursor:"pointer", transition:"all 0.2s", border:"1px solid rgba(167,139,250,0.3)" };
+const inp        = { width:"100%", background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.2)", borderRadius:10, padding:"12px 16px", color:"#fff", fontSize:15, outline:"none", boxSizing:"border-box" };
+const btn        = { background:"linear-gradient(135deg,#7c3aed,#2563eb)", border:"none", color:"#fff", padding:"12px 24px", borderRadius:10, cursor:"pointer", fontSize:15, fontWeight:600, width:"100%" };
+const btnSm      = { background:"linear-gradient(135deg,#7c3aed,#2563eb)", border:"none", color:"#fff", padding:"8px 18px", borderRadius:8, cursor:"pointer", fontSize:13, fontWeight:600 };
+const btnGhost   = { background:"transparent", border:"1px solid rgba(255,255,255,0.25)", color:"rgba(255,255,255,0.7)", padding:"10px 20px", borderRadius:10, cursor:"pointer", fontSize:14, fontWeight:500 };
+const muted      = { color:"rgba(255,255,255,0.55)", fontSize:14 };
+const h2style    = { fontSize:24, fontWeight:700, margin:"0 0 1rem" };
+const h3style    = { fontSize:18, fontWeight:600, margin:"0 0 0.5rem" };
+const tag        = { background:"rgba(167,139,250,0.2)", border:"1px solid rgba(167,139,250,0.3)", borderRadius:20, padding:"4px 12px", fontSize:12, color:"#a78bfa", display:"inline-block" };
+const logo       = { fontSize:22, fontWeight:800, background:"linear-gradient(135deg,#a78bfa,#60a5fa)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" };
+const nav        = { background:"rgba(255,255,255,0.05)", backdropFilter:"blur(20px)", borderBottom:"1px solid rgba(255,255,255,0.1)", padding:"0 2rem", display:"flex", alignItems:"center", justifyContent:"space-between", height:64, position:"sticky", top:0, zIndex:100 };
+const page       = { maxWidth:1100, margin:"0 auto", padding:"2rem 1.5rem" };
+
+function Bar({ pct, color="#7c3aed", h=8 }) {
+  return <div style={{ height:h, borderRadius:h/2, background:"rgba(255,255,255,0.1)", overflow:"hidden" }}>
+    <div style={{ width:`${Math.min(pct,100)}%`, height:"100%", background:`linear-gradient(90deg,${color},#60a5fa)`, transition:"width 0.5s", borderRadius:h/2 }} />
+  </div>;
+}
+function XPTag({ xp }) {
+  return <span style={{ background:"rgba(96,165,250,0.2)", border:"1px solid rgba(96,165,250,0.4)", color:"#60a5fa", borderRadius:20, padding:"3px 10px", fontSize:12, fontWeight:700 }}>+{xp} XP</span>;
+}
+
+// ─── LANDING ──────────────────────────────────────────────────────────────────
+function Landing({ onLogin, onSignup }) {
+  return <div style={{ minHeight:"100vh", background:"linear-gradient(135deg,#0f0c29,#302b63,#24243e)", fontFamily:"'Segoe UI',system-ui,sans-serif", color:"#fff" }}>
+    <nav style={nav}>
+      <div style={logo}>🌐 LinguaFlow</div>
+      <div style={{ display:"flex", gap:12 }}>
+        <button style={btnGhost} onClick={onLogin}>Sign in</button>
+        <button style={btnSm}    onClick={onSignup}>Start free</button>
+      </div>
+    </nav>
+    <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", textAlign:"center", padding:"5rem 2rem 3rem" }}>
+      <div style={{ fontSize:72, marginBottom:"1rem" }}>🌐</div>
+      <h1 style={{ fontSize:52, fontWeight:900, background:"linear-gradient(135deg,#a78bfa,#60a5fa,#34d399)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", lineHeight:1.15, marginBottom:"1rem" }}>
+        Speak the world's<br />languages fluently
+      </h1>
+      <p style={{ ...muted, fontSize:20, maxWidth:520, lineHeight:1.7, marginBottom:"2.5rem" }}>
+        Master Spanish, French, Japanese & more through interactive lessons, smart flashcards, and real exams.
+      </p>
+      <div style={{ display:"flex", gap:16, justifyContent:"center", flexWrap:"wrap" }}>
+        <button onClick={onSignup} style={{ ...btnSm, padding:"15px 38px", fontSize:17, borderRadius:12 }}>Start learning for free →</button>
+        <button onClick={onLogin}  style={btnGhost}>I already have an account</button>
+      </div>
+      <div style={{ display:"flex", gap:48, marginTop:"4rem", flexWrap:"wrap", justifyContent:"center" }}>
+        {[["6","Languages"],["100+","Lessons"],["50+","Exam Questions"],["Free","Forever"]].map(([n,l]) =>
+          <div key={l}><div style={{ fontSize:32, fontWeight:800, color:"#a78bfa" }}>{n}</div><div style={muted}>{l}</div></div>
+        )}
+      </div>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))", gap:20, maxWidth:700, marginTop:"4rem", width:"100%" }}>
+        {[["🃏","Smart Flashcards","Flip-card vocabulary system"],["📝","Quizzes","Reinforce every lesson"],["🏆","Exams","Prove your proficiency"],["🎖️","Achievements","Earn badges as you grow"]].map(([ic,t,d]) =>
+          <div key={t} style={card}><div style={{ fontSize:32, marginBottom:8 }}>{ic}</div><div style={{ fontWeight:600, fontSize:15, marginBottom:4 }}>{t}</div><div style={muted}>{d}</div></div>
+        )}
+      </div>
+    </div>
+  </div>;
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+function Auth({ mode, onAuth, onToggle }) {
+  const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [pass,setPass]=useState(""); const [err,setErr]=useState(""); const [loading,setLoading]=useState(false);
+  const handle = () => {
+    setErr("");
+    if (!email||!pass||(mode==="signup"&&!name)) { setErr("Please fill in all fields."); return; }
+    if (pass.length<6) { setErr("Password must be at least 6 characters."); return; }
+    setLoading(true);
+    setTimeout(()=>{
+      setLoading(false);
+      if (mode==="signup") { const r=createUser(name.trim(),email.trim().toLowerCase(),pass); if(r.error){setErr(r.error);return;} onAuth(r.user); }
+      else { const u=getUser(email.trim().toLowerCase()); if(!u||u.password!==pass){setErr("Incorrect email or password.");return;} onAuth(u); }
+    },500);
+  };
+  return <div style={{ minHeight:"100vh", background:"linear-gradient(135deg,#0f0c29,#302b63,#24243e)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Segoe UI',system-ui,sans-serif", color:"#fff" }}>
+    <div style={{ width:"100%", maxWidth:420, padding:"0 1.5rem" }}>
+      <div style={{ textAlign:"center", marginBottom:"2rem" }}>
+        <div style={logo}>🌐 LinguaFlow</div>
+        <h2 style={{ ...h2style, marginTop:"1rem" }}>{mode==="signup"?"Create your account":"Welcome back"}</h2>
+        <p style={muted}>{mode==="signup"?"Start your language journey today":"Continue learning where you left off"}</p>
+      </div>
+      <div style={card}>
+        {mode==="signup"&&<div style={{ marginBottom:16 }}><label style={{ ...muted, display:"block", marginBottom:6 }}>Full name</label><input style={inp} placeholder="Alex Johnson" value={name} onChange={e=>setName(e.target.value)} /></div>}
+        <div style={{ marginBottom:16 }}><label style={{ ...muted, display:"block", marginBottom:6 }}>Email</label><input style={inp} type="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} onKeyDown={e=>e.key==="Enter"&&handle()} /></div>
+        <div style={{ marginBottom:20 }}><label style={{ ...muted, display:"block", marginBottom:6 }}>Password</label><input style={inp} type="password" placeholder="Min. 6 characters" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==="Enter"&&handle()} /></div>
+        {err&&<div style={{ background:"rgba(239,68,68,0.15)", border:"1px solid rgba(239,68,68,0.4)", borderRadius:8, padding:"10px 14px", marginBottom:16, fontSize:14, color:"#f87171" }}>{err}</div>}
+        <button style={btn} onClick={handle} disabled={loading}>{loading?"Please wait...":mode==="signup"?"Create account":"Sign in"}</button>
+        <p style={{ ...muted, textAlign:"center", marginTop:16, fontSize:13 }}>
+          {mode==="signup"?"Already have an account? ":"New to LinguaFlow? "}
+          <span style={{ color:"#a78bfa", cursor:"pointer", textDecoration:"underline" }} onClick={onToggle}>{mode==="signup"?"Sign in":"Create account"}</span>
+        </p>
+      </div>
+    </div>
+  </div>;
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function Dashboard({ user, onNav }) {
+  const studied = Object.keys(user.progress||{});
+  const newAch  = ACHIEVEMENTS.filter(a=>!user.achievements.includes(a.id)&&a.condition(user));
+  return <div>
+    <div style={{ marginBottom:"2rem" }}>
+      <h1 style={{ fontSize:30, fontWeight:800, margin:"0 0 0.25rem" }}>Welcome back, {user.name.split(" ")[0]}! 👋</h1>
+      <p style={muted}>Keep your streak going — you're doing great.</p>
+    </div>
+    <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))", gap:16, marginBottom:"2rem" }}>
+      {[["⚡",user.totalXP,"Total XP","#a78bfa"],["📚",user.lessonsCompleted,"Lessons done","#34d399"],["🏆",user.examsPassed,"Exams passed","#fbbf24"],["🔥",user.streak+"🔥","Day streak","#f87171"]].map(([ic,v,l,c])=>
+        <div key={l} style={card}><div style={{ fontSize:26 }}>{ic}</div><div style={{ fontSize:26, fontWeight:800, color:c, margin:"4px 0" }}>{v}</div><div style={muted}>{l}</div></div>
+      )}
+    </div>
+    {newAch.length>0&&<div style={{ ...card, marginBottom:"1.5rem", borderColor:"rgba(251,191,36,0.4)", background:"rgba(251,191,36,0.08)" }}>
+      <h3 style={{ ...h3style, color:"#fbbf24" }}>🎉 New achievements!</h3>
+      <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
+        {newAch.map(a=><div key={a.id} style={{ display:"flex", alignItems:"center", gap:8, background:"rgba(251,191,36,0.15)", borderRadius:8, padding:"8px 14px" }}>
+          <span style={{ fontSize:20 }}>{a.icon}</span><div><div style={{ fontWeight:600, fontSize:14 }}>{a.title}</div><div style={{ ...muted, fontSize:12 }}>{a.desc}</div></div>
+        </div>)}
+      </div>
+    </div>}
+    <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr", gap:24, marginBottom:"1.5rem", flexWrap:"wrap" }}>
+      <div style={card}>
+        <h3 style={h3style}>Your languages</h3>
+        {studied.length===0?<div style={{ textAlign:"center", padding:"1.5rem" }}>
+          <div style={{ fontSize:40 }}>🌍</div><p style={{ ...muted, marginTop:8 }}>No languages started yet.</p>
+          <button style={{ ...btnSm, marginTop:12 }} onClick={()=>onNav("courses")}>Browse courses</button>
+        </div>:studied.map(lid=>{
+          const lang=LANGUAGES.find(l=>l.id===lid);
+          const prog=user.progress[lid]||{};
+          const allL=Object.values(COURSES[lid]||{}).flat().flatMap(m=>m.lessons||[]);
+          const pct=allL.length?Math.round((Object.keys(prog).length/allL.length)*100):0;
+          return <div key={lid} style={{ marginBottom:14, cursor:"pointer" }} onClick={()=>onNav("language",lid)}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:4 }}>
+              <span>{lang?.flag} <b>{lang?.name}</b></span><span style={muted}>{pct}%</span>
+            </div><Bar pct={pct} />
+          </div>;
+        })}
+      </div>
+      <div style={card}>
+        <h3 style={h3style}>Achievements</h3>
+        {ACHIEVEMENTS.slice(0,6).map(a=>{
+          const e=user.achievements.includes(a.id);
+          return <div key={a.id} style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10, opacity:e?1:0.35 }}>
+            <span style={{ fontSize:18 }}>{a.icon}</span>
+            <div style={{ flex:1 }}><div style={{ fontSize:13, fontWeight:600 }}>{a.title}</div><div style={{ ...muted, fontSize:11 }}>{a.desc}</div></div>
+            {e&&<span style={{ color:"#34d399" }}>✓</span>}
+          </div>;
+        })}
+        <button style={{ ...btnGhost, width:"100%", marginTop:6, fontSize:13, padding:8 }} onClick={()=>onNav("achievements")}>View all</button>
+      </div>
+    </div>
+    <div style={card}>
+      <h3 style={h3style}>Pick a language</h3>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))", gap:12, marginTop:12 }}>
+        {LANGUAGES.map(lang=><div key={lang.id} onClick={()=>onNav("language",lang.id)} style={{ ...cardHover, padding:"1rem", textAlign:"center" }}>
+          <div style={{ fontSize:36 }}>{lang.flag}</div><div style={{ fontWeight:600, marginTop:6 }}>{lang.name}</div><div style={muted}>{lang.learners}</div>
+        </div>)}
+      </div>
+    </div>
+  </div>;
+}
+
+// ─── LANGUAGE PAGE ────────────────────────────────────────────────────────────
+function LangPage({ user, langId, onNav, onExam }) {
+  const lang    = LANGUAGES.find(l=>l.id===langId);
+  const courses = COURSES[langId]||{};
+  const exams   = EXAMS[langId]||[];
+  const prog    = user.progress?.[langId]||{};
+  const lc      = { beginner:"#34d399", intermediate:"#60a5fa", advanced:"#a78bfa" };
+
+  function lvlPct(level) {
+    const ls=(courses[level]||[]).flatMap(m=>m.lessons||[]);
+    return ls.length?Math.round((ls.filter(l=>prog[l.id]).length/ls.length)*100):0;
+  }
+
+  return <div>
+    <div style={{ display:"flex", alignItems:"center", gap:16, marginBottom:"2rem" }}>
+      <button onClick={()=>onNav("dashboard")} style={{ ...btnGhost, padding:"8px 14px" }}>← Back</button>
+      <span style={{ fontSize:44 }}>{lang?.flag}</span>
+      <div><h1 style={{ fontSize:28, fontWeight:800, margin:0 }}>{lang?.name}</h1><p style={muted}>{lang?.learners}</p></div>
+    </div>
+    {["beginner","intermediate","advanced"].map(level=>{
+      const mods=courses[level]||[];
+      if(!mods.length) return null;
+      const pct=lvlPct(level);
+      return <div key={level} style={{ ...card, marginBottom:"1.5rem" }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:"0.75rem" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+            <span style={{ background:lc[level]+"33", color:lc[level], borderRadius:6, padding:"3px 10px", fontSize:12, fontWeight:600, textTransform:"capitalize" }}>{level}</span>
+            <h3 style={{ ...h3style, margin:0 }}>{level.charAt(0).toUpperCase()+level.slice(1)} Level</h3>
+          </div><span style={muted}>{pct}% complete</span>
+        </div>
+        <Bar pct={pct} color={lc[level]} />
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:12, marginTop:"1rem" }}>
+          {mods.map(mod=>{
+            const ls=mod.lessons||[];
+            const done=ls.filter(l=>prog[l.id]).length;
+            const mp=ls.length?Math.round((done/ls.length)*100):0;
+            return <div key={mod.id} style={{ ...cardHover, padding:"1rem", borderColor:mp===100?"rgba(52,211,153,0.4)":undefined }} onClick={()=>onNav("module",langId,mod.id,level)}>
+              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+                <b style={{ fontSize:14 }}>{mod.title}</b>{mp===100&&<span>✅</span>}
+              </div>
+              <div style={{ ...muted, fontSize:12, marginBottom:6 }}>{ls.length} lessons</div>
+              <Bar pct={mp} color={lc[level]} h={6} />
+              <div style={{ display:"flex", justifyContent:"space-between", marginTop:8 }}>
+                <span style={muted}>{done}/{ls.length}</span><XPTag xp={mod.xp} />
+              </div>
+            </div>;
+          })}
+        </div>
+      </div>;
+    })}
+    {exams.length>0&&<div style={card}>
+      <h3 style={h3style}>📋 Exams</h3>
+      <p style={{ ...muted, marginBottom:"1rem" }}>Test your knowledge and earn certificates</p>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))", gap:16 }}>
+        {exams.map(exam=>{
+          const res=user.examsResults?.[exam.id];
+          return <div key={exam.id} style={{ ...card, borderColor:res?.passed?"rgba(52,211,153,0.4)":undefined }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+              <b style={{ fontSize:15 }}>{exam.title}</b>{res?.passed&&<span style={{ fontSize:20 }}>🏆</span>}
+            </div>
+            <div style={{ ...muted, fontSize:13, marginBottom:4 }}>{exam.questions.length} questions · Pass: {exam.passMark}%</div>
+            {res&&<div style={{ fontSize:13, color:res.passed?"#34d399":"#f87171", marginBottom:6 }}>Last score: {res.score}%</div>}
+            <div style={{ display:"flex", gap:8, marginTop:10, alignItems:"center" }}>
+              <button style={{ ...btnSm, flex:1 }} onClick={()=>onExam(exam)}>{res?"Retake exam":"Take exam"}</button>
+              <XPTag xp={exam.xp} />
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>}
+  </div>;
+}
+
+// ─── MODULE PAGE ──────────────────────────────────────────────────────────────
+function ModPage({ user, langId, moduleId, level, onNav, onLesson }) {
+  const lang = LANGUAGES.find(l=>l.id===langId);
+  const mod  = (COURSES[langId]?.[level]||[]).find(m=>m.id===moduleId);
+  const prog = user.progress?.[langId]||{};
+  if (!mod) return <div style={{ ...card, textAlign:"center" }}>Module not found.</div>;
+  return <div>
+    <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:"2rem" }}>
+      <button onClick={()=>onNav("language",langId)} style={{ ...btnGhost, padding:"8px 14px" }}>← {lang?.name}</button>
+      <span style={muted}>/</span><span style={{ fontWeight:600 }}>{mod.title}</span>
+    </div>
+    <div style={{ ...card, marginBottom:"1.5rem", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+      <div><h2 style={h2style}>{mod.title}</h2><p style={muted}>{mod.lessons.length} lessons</p></div>
+      <XPTag xp={mod.xp} />
+    </div>
+    <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+      {mod.lessons.map((les,i)=>{
+        const done=!!prog[les.id];
+        return <div key={les.id} style={{ ...cardHover, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"1.25rem 1.5rem" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:16 }}>
+            <div style={{ width:38, height:38, borderRadius:"50%", background:done?"rgba(52,211,153,0.2)":"rgba(167,139,250,0.2)", border:`2px solid ${done?"#34d399":"rgba(167,139,250,0.5)"}`, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700 }}>{done?"✓":i+1}</div>
+            <div><div style={{ fontWeight:600 }}>{les.title}</div><div style={muted}>{les.type==="flashcard"?"🃏 Flashcards":"📝 Quiz"} · {les.type==="flashcard"?les.content.length:les.questions?.length} items</div></div>
+          </div>
+          <button style={done?{ ...btnGhost, fontSize:13, padding:"8px 14px" }:btnSm} onClick={()=>onLesson(les,langId,mod.id)}>{done?"Review":"Start"}</button>
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
+// ─── FLASHCARD ────────────────────────────────────────────────────────────────
+function Flashcard({ lesson, onComplete, onBack }) {
+  const [idx,setIdx]=useState(0); const [flipped,setFlipped]=useState(false); const [done,setDone]=useState(false);
+  const cards=lesson.content;
+  if (done) return <div style={{ textAlign:"center", padding:"4rem 2rem" }}>
+    <div style={{ fontSize:64 }}>🎉</div>
+    <h2 style={{ ...h2style, marginTop:"1rem" }}>Lesson complete!</h2>
+    <p style={muted}>You reviewed all {cards.length} flashcards.</p>
+    <div style={{ display:"flex", gap:16, justifyContent:"center", marginTop:"2rem" }}>
+      <button style={btnGhost} onClick={onBack}>Back to module</button>
+      <button style={btnSm} onClick={onComplete}>Mark as complete ✓</button>
+    </div>
+  </div>;
+  const c=cards[idx];
+  return <div>
+    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"1.5rem" }}>
+      <button onClick={onBack} style={{ ...btnGhost, padding:"8px 14px" }}>← Exit</button>
+      <span style={muted}>{idx+1} / {cards.length}</span>
+      <span style={tag}>{lesson.title}</span>
+    </div>
+    <Bar pct={(idx/cards.length)*100} />
+    <div style={{ marginTop:"2rem", display:"flex", flexDirection:"column", alignItems:"center" }}>
+      <div onClick={()=>setFlipped(!flipped)} style={{ width:"100%", maxWidth:480, minHeight:220, background:flipped?"linear-gradient(135deg,#4c1d95,#1e40af)":"rgba(255,255,255,0.08)", border:`2px solid ${flipped?"rgba(167,139,250,0.5)":"rgba(255,255,255,0.15)"}`, borderRadius:20, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", cursor:"pointer", transition:"all 0.3s", padding:"2rem", textAlign:"center" }}>
+        <div style={{ ...muted, fontSize:13, marginBottom:8 }}>{flipped?"Translation":"Tap to reveal"}</div>
+        <div style={{ fontSize:34, fontWeight:700 }}>{flipped?c.back:c.front}</div>
+        {flipped&&c.example&&<div style={{ ...muted, fontSize:14, fontStyle:"italic", marginTop:10 }}>"{c.example}"</div>}
+      </div>
+      <p style={{ ...muted, marginTop:"1rem", fontSize:13 }}>Tap the card to {flipped?"hide":"see"} the translation</p>
+      <div style={{ display:"flex", gap:12, marginTop:"1.5rem" }}>
+        <button style={btnGhost} onClick={()=>{if(idx>0){setIdx(idx-1);setFlipped(false);}}} disabled={idx===0}>← Prev</button>
+        <button style={btnSm} onClick={()=>{if(idx+1>=cards.length)setDone(true);else{setIdx(idx+1);setFlipped(false);}}}>{idx+1<cards.length?"Next →":"Finish"}</button>
+      </div>
+    </div>
+  </div>;
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────────────────────────
+function Quiz({ lesson, onComplete, onBack }) {
+  const [idx,setIdx]=useState(0); const [sel,setSel]=useState(null); const [conf,setConf]=useState(false); const [score,setScore]=useState(0); const [done,setDone]=useState(false);
+  const qs=lesson.questions;
+  if (done) {
+    const pct=Math.round((score/qs.length)*100);
+    return <div style={{ textAlign:"center", padding:"4rem 2rem" }}>
+      <div style={{ fontSize:64 }}>{pct>=70?"🎯":"📖"}</div>
+      <h2 style={{ ...h2style, marginTop:"1rem" }}>{pct>=70?"Great job!":"Keep practicing!"}</h2>
+      <div style={{ fontSize:48, fontWeight:800, color:pct>=70?"#34d399":"#f87171", margin:"1rem 0" }}>{pct}%</div>
+      <p style={muted}>{score} out of {qs.length} correct</p>
+      <div style={{ display:"flex", gap:16, justifyContent:"center", marginTop:"2rem" }}>
+        <button style={btnGhost} onClick={onBack}>Back</button>
+        <button style={btnSm} onClick={onComplete}>Continue</button>
+      </div>
+    </div>;
+  }
+  const q=qs[idx];
+  return <div>
+    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"1.5rem" }}>
+      <button onClick={onBack} style={{ ...btnGhost, padding:"8px 14px" }}>← Exit</button>
+      <span style={muted}>Question {idx+1} of {qs.length}</span>
+      <span style={{ color:"#34d399", fontWeight:600 }}>Score: {score}</span>
+    </div>
+    <Bar pct={(idx/qs.length)*100} />
+    <div style={{ maxWidth:520, margin:"2rem auto" }}>
+      <div style={{ ...card, textAlign:"center", marginBottom:"1.5rem" }}><p style={{ fontSize:19, fontWeight:600, lineHeight:1.5 }}>{q.q}</p></div>
+      <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+        {q.opts.map((opt,i)=>{
+          let bg="rgba(255,255,255,0.06)", border="rgba(255,255,255,0.12)";
+          if(conf){ if(i===q.answer){bg="rgba(52,211,153,0.2)";border="#34d399";} else if(i===sel){bg="rgba(239,68,68,0.2)";border="#f87171";} }
+          else if(i===sel){bg="rgba(167,139,250,0.2)";border="rgba(167,139,250,0.6)";}
+          return <div key={i} onClick={()=>!conf&&setSel(i)} style={{ background:bg, border:`1.5px solid ${border}`, borderRadius:12, padding:"13px 18px", cursor:conf?"default":"pointer", transition:"all 0.2s", display:"flex", alignItems:"center", gap:12 }}>
+            <span style={{ width:26, height:26, borderRadius:"50%", background:"rgba(255,255,255,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:600 }}>{["A","B","C","D"][i]}</span>
+            <span style={{ fontWeight:500 }}>{opt}</span>
+            {conf&&i===q.answer&&<span style={{ marginLeft:"auto", color:"#34d399" }}>✓</span>}
+            {conf&&i===sel&&i!==q.answer&&<span style={{ marginLeft:"auto", color:"#f87171" }}>✗</span>}
+          </div>;
+        })}
+      </div>
+      <div style={{ display:"flex", justifyContent:"center", marginTop:"1.5rem" }}>
+        {!conf?<button style={{ ...btnSm, opacity:sel===null?0.4:1 }} onClick={()=>{if(sel===null)return;if(sel===q.answer)setScore(s=>s+1);setConf(true);}} disabled={sel===null}>Check answer</button>
+        :<button style={btnSm} onClick={()=>{if(idx+1>=qs.length)setDone(true);else{setIdx(i=>i+1);setSel(null);setConf(false);}}}>{idx+1<qs.length?"Next →":"See results"}</button>}
+      </div>
+    </div>
+  </div>;
+}
+
+// ─── EXAM ─────────────────────────────────────────────────────────────────────
+function Exam({ exam, onComplete, onBack }) {
+  const [phase,setPhase]=useState("intro"); const [idx,setIdx]=useState(0); const [answers,setAnswers]=useState({}); const [sel,setSel]=useState(null); const [conf,setConf]=useState(false);
+
+  function finish(finalSel) {
+    const all={...answers,[idx]:finalSel};
+    const correct=exam.questions.filter((q,i)=>all[i]===q.answer).length;
+    const score=Math.round((correct/exam.questions.length)*100);
+    onComplete(score, score>=exam.passMark);
+  }
+
+  if (phase==="intro") return <div style={{ maxWidth:520, margin:"0 auto", textAlign:"center", padding:"3rem 1rem" }}>
+    <div style={{ fontSize:64 }}>📋</div>
+    <h2 style={{ ...h2style, marginTop:"1rem" }}>{exam.title}</h2>
+    <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12, margin:"2rem 0" }}>
+      {[[exam.questions.length,"Questions"],[`${exam.passMark}%`,"Pass mark"],[`${exam.xp} XP`,"Reward"]].map(([v,l])=>
+        <div key={l} style={card}><div style={{ fontSize:22, fontWeight:700 }}>{v}</div><div style={muted}>{l}</div></div>
+      )}
+    </div>
+    <p style={muted}>Answer all questions carefully. You need {exam.passMark}% to pass.</p>
+    <div style={{ display:"flex", gap:16, justifyContent:"center", marginTop:"2rem" }}>
+      <button style={btnGhost} onClick={onBack}>Cancel</button>
+      <button style={btnSm} onClick={()=>setPhase("exam")}>Begin exam</button>
+    </div>
+  </div>;
+
+  const q=exam.questions[idx];
+  return <div>
+    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"1.5rem" }}>
+      <span style={tag}>📋 {exam.title}</span><span style={muted}>{idx+1} / {exam.questions.length}</span>
+    </div>
+    <Bar pct={(idx/exam.questions.length)*100} color="#fbbf24" />
+    <div style={{ maxWidth:520, margin:"2rem auto" }}>
+      <div style={{ ...card, textAlign:"center", marginBottom:"1.5rem" }}><p style={{ fontSize:18, fontWeight:600, lineHeight:1.5 }}>{q.q}</p></div>
+      <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+        {q.opts.map((opt,i)=>{
+          let bg="rgba(255,255,255,0.06)", border="rgba(255,255,255,0.12)";
+          if(conf){ if(i===q.answer){bg="rgba(52,211,153,0.2)";border="#34d399";} else if(i===sel){bg="rgba(239,68,68,0.2)";border="#f87171";} }
+          else if(i===sel){bg="rgba(167,139,250,0.2)";border="rgba(167,139,250,0.6)";}
+          return <div key={i} onClick={()=>!conf&&setSel(i)} style={{ background:bg, border:`1.5px solid ${border}`, borderRadius:12, padding:"13px 18px", cursor:conf?"default":"pointer", display:"flex", alignItems:"center", gap:12 }}>
+            <span style={{ width:26, height:26, borderRadius:"50%", background:"rgba(255,255,255,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:600 }}>{["A","B","C","D"][i]}</span>
+            <span style={{ fontWeight:500 }}>{opt}</span>
+          </div>;
+        })}
+      </div>
+      <div style={{ display:"flex", justifyContent:"center", marginTop:"1.5rem" }}>
+        {!conf?<button style={{ ...btnSm, opacity:sel===null?0.4:1 }} onClick={()=>{if(sel!==null){setAnswers(a=>({...a,[idx]:sel}));setConf(true);}}} disabled={sel===null}>Confirm answer</button>
+        :<button style={btnSm} onClick={()=>{if(idx+1>=exam.questions.length)finish(sel);else{setIdx(i=>i+1);setSel(null);setConf(false);}}}>{idx+1<exam.questions.length?"Next →":"Finish exam"}</button>}
+      </div>
+    </div>
+  </div>;
+}
+
+function ExamResult({ exam, score, passed, onBack }) {
+  return <div style={{ textAlign:"center", padding:"4rem 2rem", maxWidth:460, margin:"0 auto" }}>
+    <div style={{ fontSize:72 }}>{passed?"🏆":"📖"}</div>
+    <h2 style={{ ...h2style, color:passed?"#34d399":"#f87171", marginTop:"1rem" }}>{passed?"Exam Passed!":"Not quite there"}</h2>
+    <div style={{ fontSize:60, fontWeight:900, color:passed?"#34d399":"#f87171", margin:"1rem 0" }}>{score}%</div>
+    <p style={muted}>{passed?`You passed with ${score}% — great work!`:`You scored ${score}%. Need ${exam.passMark}% to pass. Keep studying!`}</p>
+    {passed&&<div style={{ ...card, margin:"2rem 0", borderColor:"rgba(251,191,36,0.4)", background:"rgba(251,191,36,0.08)" }}>
+      <div style={{ fontSize:36 }}>🎖️</div>
+      <h3 style={{ color:"#fbbf24", margin:"0.5rem 0" }}>Certificate earned!</h3>
+      <p style={{ ...muted, marginBottom:8 }}>{exam.title}</p>
+      <XPTag xp={exam.xp} />
+    </div>}
+    <button style={{ ...btnSm, marginTop:"1rem" }} onClick={onBack}>Back to course</button>
+  </div>;
+}
+
+// ─── ACHIEVEMENTS ─────────────────────────────────────────────────────────────
+function Achievements({ user }) {
+  return <div>
+    <h2 style={h2style}>🎖️ Achievements</h2>
+    <p style={{ ...muted, marginBottom:"1.5rem" }}>Complete milestones to earn badges.</p>
+    <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(210px,1fr))", gap:16 }}>
+      {ACHIEVEMENTS.map(a=>{
+        const e=user.achievements.includes(a.id);
+        return <div key={a.id} style={{ ...card, opacity:e?1:0.4, borderColor:e?"rgba(251,191,36,0.5)":undefined, background:e?"rgba(251,191,36,0.07)":undefined, textAlign:"center" }}>
+          <div style={{ fontSize:40, marginBottom:8 }}>{a.icon}</div>
+          <div style={{ fontWeight:700, fontSize:15, marginBottom:4 }}>{a.title}</div>
+          <div style={{ ...muted, fontSize:13 }}>{a.desc}</div>
+          <div style={{ marginTop:10, fontSize:13, fontWeight:600, color:e?"#fbbf24":undefined }}>{e?"✓ Earned":"Locked"}</div>
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
+// ─── PROFILE ──────────────────────────────────────────────────────────────────
+function Profile({ user, onLogout }) {
+  return <div style={{ maxWidth:580, margin:"0 auto" }}>
+    <h2 style={h2style}>Your profile</h2>
+    <div style={{ ...card, marginBottom:"1.5rem", display:"flex", alignItems:"center", gap:20 }}>
+      <div style={{ width:64, height:64, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#2563eb)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:26, fontWeight:700 }}>{user.name.charAt(0).toUpperCase()}</div>
+      <div>
+        <h3 style={{ ...h3style, margin:0 }}>{user.name}</h3>
+        <p style={muted}>{user.email}</p>
+        <p style={{ ...muted, fontSize:12 }}>Member since {new Date(user.createdAt).toLocaleDateString()}</p>
+      </div>
+    </div>
+    <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:16, marginBottom:"1.5rem" }}>
+      {[["⚡","Total XP",user.totalXP],["📚","Lessons done",user.lessonsCompleted],["🏆","Exams passed",user.examsPassed],["🎖️","Achievements",user.achievements.length]].map(([ic,l,v])=>
+        <div key={l} style={card}><div style={{ fontSize:26 }}>{ic}</div><div style={{ fontSize:26, fontWeight:800, margin:"4px 0" }}>{v}</div><div style={muted}>{l}</div></div>
+      )}
+    </div>
+    <button onClick={onLogout} style={{ ...btnGhost, color:"#f87171", borderColor:"rgba(248,113,113,0.4)" }}>Sign out</button>
+  </div>;
+}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+function App() {
+  const [authMode, setAuthMode] = useState(null);
+  const [user,     setUser]     = useState(null);
+  const [pg,       setPg]       = useState("dashboard");
+  const [pgData,   setPgData]   = useState({});
+  const [lesson,   setLesson]   = useState(null);
+  const [exam,     setExam]     = useState(null);
+  const [examRes,  setExamRes]  = useState(null);
+
+  useEffect(()=>{
+    const s=getSession(); if(s){const u=getUser(s);if(u)setUser(u);}
+  },[]);
+
+  function handleAuth(u) {
+    const today=new Date().toDateString();
+    if(u.lastStudied!==today){
+      const yest=new Date(Date.now()-86400000).toDateString();
+      u.streak=u.lastStudied===yest?(u.streak||0)+1:1;
+      u.lastStudied=today; saveUser(u);
+    }
+    saveSession(u.email); setUser(u); setPg("dashboard");
+  }
+
+  function logout() { clearSession(); setUser(null); setAuthMode(null); }
+
+  function nav(p,...args) {
+    setPg(p);
+    if(p==="language") setPgData({langId:args[0]});
+    if(p==="module")   setPgData({langId:args[0],moduleId:args[1],level:args[2]});
+    setLesson(null); setExam(null); setExamRes(null);
+  }
+
+  function startLesson(les,langId,modId){ setLesson({les,langId,modId}); }
+
+  function completeLesson(les,langId) {
+    const u={...user};
+    if(!u.progress) u.progress={};
+    if(!u.progress[langId]) u.progress[langId]={};
+    if(!u.progress[langId][les.id]){
+      u.progress[langId][les.id]=true;
+      u.lessonsCompleted=(u.lessonsCompleted||0)+1;
+      u.languagesStudied=new Set(Object.keys(u.progress).filter(k=>Object.keys(u.progress[k]).length>0)).size;
+    }
+    ACHIEVEMENTS.forEach(a=>{ if(!u.achievements.includes(a.id)&&a.condition(u)) u.achievements=[...(u.achievements||[]),a.id]; });
+    saveUser(u); setUser(u); setLesson(null);
+  }
+
+  function startExam(e){ setExam(e); setExamRes(null); setPg("exam"); }
+
+  function completeExam(score,passed) {
+    const u={...user};
+    if(!u.examsResults) u.examsResults={};
+    const prev=u.examsResults[exam.id];
+    if(passed&&!prev?.passed){ u.examsPassed=(u.examsPassed||0)+1; u.totalXP=(u.totalXP||0)+exam.xp; }
+    u.examsResults[exam.id]={score,passed,date:new Date().toISOString()};
+    ACHIEVEMENTS.forEach(a=>{ if(!u.achievements.includes(a.id)&&a.condition(u)) u.achievements=[...(u.achievements||[]),a.id]; });
+    saveUser(u); setUser(u); setExamRes({score,passed});
+  }
+
+  const appStyle={ minHeight:"100vh", background:"linear-gradient(135deg,#0f0c29,#302b63,#24243e)", fontFamily:"'Segoe UI',system-ui,sans-serif", color:"#fff" };
+
+  if(!user) {
+    if(!authMode) return <Landing onLogin={()=>setAuthMode("login")} onSignup={()=>setAuthMode("signup")} />;
+    return <Auth mode={authMode} onAuth={handleAuth} onToggle={()=>setAuthMode(m=>m==="login"?"signup":"login")} />;
+  }
+
+  // Exam flow
+  if(pg==="exam"&&exam){
+    if(examRes) return <div style={appStyle}>
+      <nav style={nav}><div style={logo}>🌐 LinguaFlow</div></nav>
+      <div style={page}><ExamResult exam={exam} score={examRes.score} passed={examRes.passed} onBack={()=>{setExam(null);setExamRes(null);nav("language",pgData.langId);}} /></div>
+    </div>;
+    return <div style={appStyle}>
+      <nav style={nav}><div style={logo}>🌐 LinguaFlow</div></nav>
+      <div style={page}><Exam exam={exam} onComplete={completeExam} onBack={()=>{setExam(null);nav("language",pgData.langId);}} /></div>
+    </div>;
+  }
+
+  // Active lesson
+  if(lesson) return <div style={appStyle}>
+    <nav style={nav}><div style={logo}>🌐 LinguaFlow</div></nav>
+    <div style={page}>
+      {lesson.les.type==="flashcard"
+        ?<Flashcard lesson={lesson.les} onComplete={()=>completeLesson(lesson.les,lesson.langId)} onBack={()=>setLesson(null)} />
+        :<Quiz      lesson={lesson.les} onComplete={()=>completeLesson(lesson.les,lesson.langId)} onBack={()=>setLesson(null)} />}
+    </div>
+  </div>;
+
+  const navItems=[["dashboard","🏠 Home"],["courses","📚 Courses"],["achievements","🎖️ Awards"],["profile","👤 Profile"]];
+
+  return <div style={appStyle}>
+    <nav style={nav}>
+      <div style={logo}>🌐 LinguaFlow</div>
+      <div style={{ display:"flex", gap:4 }}>
+        {navItems.map(([id,label])=><button key={id} onClick={()=>nav(id)} style={{ background:pg===id?"rgba(167,139,250,0.2)":"transparent", border:pg===id?"1px solid rgba(167,139,250,0.4)":"1px solid transparent", color:pg===id?"#a78bfa":"rgba(255,255,255,0.65)", padding:"8px 14px", borderRadius:8, cursor:"pointer", fontSize:14, fontWeight:500 }}>{label}</button>)}
+      </div>
+      <span style={{ color:"#a78bfa", fontWeight:700 }}>⚡ {user.totalXP} XP</span>
+    </nav>
+    <div style={page}>
+      {pg==="dashboard"    && <Dashboard user={user} onNav={nav} />}
+      {pg==="courses"      && <div><h2 style={h2style}>All Courses</h2><p style={{ ...muted, marginBottom:"1.5rem" }}>Choose a language</p>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))", gap:20 }}>
+          {LANGUAGES.map(lang=><div key={lang.id} onClick={()=>nav("language",lang.id)} style={{ ...cardHover, textAlign:"center", padding:"2rem 1rem" }}>
+            <div style={{ fontSize:52 }}>{lang.flag}</div>
+            <h3 style={{ ...h3style, margin:"0.5rem 0 4px" }}>{lang.name}</h3>
+            <p style={muted}>{lang.learners}</p>
+          </div>)}
+        </div>
+      </div>}
+      {pg==="language"     && pgData.langId && <LangPage user={user} langId={pgData.langId} onNav={nav} onExam={startExam} />}
+      {pg==="module"       && pgData.langId && <ModPage  user={user} langId={pgData.langId} moduleId={pgData.moduleId} level={pgData.level} onNav={nav} onLesson={startLesson} />}
+      {pg==="achievements" && <Achievements user={user} />}
+      {pg==="profile"      && <Profile user={user} onLogout={logout} />}
+    </div>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
